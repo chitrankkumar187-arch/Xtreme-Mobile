@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/background"
+    android:padding="32dp">
+
+    <ImageView
+        android:id="@+id/usernameLogo"
+        android:layout_width="150dp"
+        android:layout_height="150dp"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="35dp"
+        android:src="@drawable/bharat_verse_logo"
+        android:scaleType="fitCenter"
+        android:contentDescription="@string/app_name"/>
+
+    <TextView
+        android:id="@+id/usernameTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/usernameLogo"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="15dp"
+        android:text="Create your username"
+        android:textColor="#FFFFFF"
+        android:textSize="27sp"
+        android:textStyle="bold"/>
+
+    <TextView
+        android:id="@+id/usernameHint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/usernameTitle"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="8dp"
+        android:text="Use lowercase letters only"
+        android:textColor="#BBBBBB"
+        android:textSize="15sp"/>
+
+    <EditText
+        android:id="@+id/usernameInput"
+        android:layout_width="320dp"
+        android:layout_height="58dp"
+        android:layout_below="@id/usernameHint"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="24dp"
+        android:background="@drawable/button"
+        android:hint="username"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:textColor="#FFFFFF"
+        android:textColorHint="#AAAAAA"
+        android:textSize="18sp"
+        android:singleLine="true"
+        android:inputType="text"
+        android:maxLength="24"/>
+
+    <Button
+        android:id="@+id/createUsernameButton"
+        android:layout_width="320dp"
+        android:layout_height="58dp"
+        android:layout_below="@id/usernameInput"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="18dp"
+        android:text="Continue"
+        android:textColor="#FFFFFF"
+        android:textSize="17sp"
+        android:textStyle="bold"
+        android:background="@drawable/button"/>
+
+    <ProgressBar
+        android:id="@+id/usernameProgress"
+        android:layout_width="45dp"
+        android:layout_height="45dp"
+        android:layout_below="@id/createUsernameButton"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="15dp"
+        android:visibility="gone"/>
+
+</RelativeLayout>
