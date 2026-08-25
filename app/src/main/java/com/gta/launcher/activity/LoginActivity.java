@@ -95,16 +95,14 @@ public class LoginActivity extends AppCompatActivity {
                     public void onError(
                             androidx.credentials.exceptions.GetCredentialException e) {
 
-                        Log.e(TAG,
-                                "Google credential failed",
-                                e);
+                        Log.e(TAG, "Google credential failed: " + e.getMessage(), e);
 
                         runOnUiThread(() ->
                                 Toast.makeText(
-                                        LoginActivity.this,
-                                        "Google Sign-In failed",
-                                        Toast.LENGTH_LONG
-                                ).show()
+                                    LoginActivity.this,
+                                    "Google Sign-In failed: " + e.getMessage(),
+                                    Toast.LENGTH_LONG
+                                ).show();
                         );
                     }
                 }
