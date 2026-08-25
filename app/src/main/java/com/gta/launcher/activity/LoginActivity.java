@@ -70,6 +70,7 @@ public class LoginActivity extends AppCompatActivity {
                 new GetGoogleIdOption.Builder()
                         .setServerClientId(serverClientId)
                         .setFilterByAuthorizedAccounts(false)
+                        .setAutoSelectEnabled(false)
                         .build();
 
         GetCredentialRequest request =
@@ -95,12 +96,18 @@ public class LoginActivity extends AppCompatActivity {
                     public void onError(
                         androidx.credentials.exceptions.GetCredentialException e) {
                         
-                        Log.e(TAG, "Google credential failed: " + e.getMessage(), e);
+                        Log.e(TAG, "Credential error class = "
+                              + e.getClass().getName(), e);
+                        
+                        Log.e(TAG, "Credential error message = "
+                              + e.getMessage());
                         
                         runOnUiThread(() ->
                                       Toast.makeText(
                                           LoginActivity.this,
-                                          "Google Sign-In failed: " + e.getMessage(),
+                                          e.getClass().getSimpleName()
+                                          + ": "
+                                          + e.getMessage(),
                                           Toast.LENGTH_LONG
                                       ).show()
                                      );
