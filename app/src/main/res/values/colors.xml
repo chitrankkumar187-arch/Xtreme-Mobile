@@ -10,6 +10,7 @@
     <color name="common_signin_btn_light_text_disabled">#ffaaaaaa</color>
     <color name="common_signin_btn_light_text_focused">#ff737373</color>
     <color name="common_signin_btn_default_background">#ffdd4b39</color>
+    <color name="icon_background">#111111</color>
     <color name="common_action_bar_splitter">#ffd2d2d2</color>
     <color name="wallet_bright_foreground_holo_dark">#fff3f3f3</color>
     <color name="wallet_dim_foreground_holo_dark">#ffbebebe</color>
