@@ -1,4 +1,4 @@
-fpackage com.gta.launcher.activity;
+package com.gta.launcher.activity;
 
 import android.content.Intent;
 import android.os.Bundle;
