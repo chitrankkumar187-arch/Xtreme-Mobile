@@ -1,4 +1,4 @@
-package com.gta.launcher.activity;
+fpackage com.gta.launcher.activity;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -93,17 +93,17 @@ public class LoginActivity extends AppCompatActivity {
 
                     @Override
                     public void onError(
-                            androidx.credentials.exceptions.GetCredentialException e) {
-
+                        androidx.credentials.exceptions.GetCredentialException e) {
+                        
                         Log.e(TAG, "Google credential failed: " + e.getMessage(), e);
-
+                        
                         runOnUiThread(() ->
-                                Toast.makeText(
-                                    LoginActivity.this,
-                                    "Google Sign-In failed: " + e.getMessage(),
-                                    Toast.LENGTH_LONG
-                                ).show();
-                        );
+                                      Toast.makeText(
+                                          LoginActivity.this,
+                                          "Google Sign-In failed: " + e.getMessage(),
+                                          Toast.LENGTH_LONG
+                                      ).show()
+                                     );
                     }
                 }
         );
