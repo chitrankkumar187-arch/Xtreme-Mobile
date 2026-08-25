@@ -5,6 +5,7 @@
     <string name="client_name">SA:MP 2.11 </string>
     <string name="bug_info">Found a bug? Report it, and I\'ll fix it!</string>
     <string name="authors">thanks to bkuzn and afobazl</string>
+    <string name="default_web_client_id">780555213233-u91fp4sve9d68e1e44c9ingont7av818.apps.googleusercontent.com</string>
     <string name="downloaderAssetsHeader">Preparing assets:</string>
     <string name="downloaderError">Error</string>
     <string name="downloaderNoData">Game Data was either not installed or was deleted. Please connect to the internet and relaunch so it can download!</string>
