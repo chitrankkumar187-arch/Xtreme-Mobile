@@ -65,15 +65,23 @@
         </provider>
 
         <activity
-            android:name="com.gta.launcher.activity.MainActivity"
+            android:name="com.gta.launcher.activity.LoginActivity"
             android:screenOrientation="landscape"
             android:theme="@style/Theme.AppCompat.Light.NoActionBar.FullScreen"
             android:exported="true">
+            
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+        
         </activity>
+
+        <activity
+            android:name="com.gta.launcher.activity.MainActivity"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar.FullScreen"
+            android:exported="false" />
 
         <activity
             android:theme="@style/GameActivity"
