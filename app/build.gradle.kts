@@ -115,6 +115,12 @@ dependencies {
     implementation("com.google.firebase:firebase-analytics")
     //implementation("com.google.firebase:firebase-crashlytics-ndk")
     implementation(platform("com.google.firebase:firebase-bom:34.13.0"))
+    implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.firebase:firebase-firestore")
+
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     implementation("com.google.firebase:firebase-messaging")
     implementation("com.google.firebase:firebase-config")
     implementation("androidx.datastore:datastore-preferences:1.0.0")
