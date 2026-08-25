@@ -17,7 +17,6 @@ import androidx.credentials.GetCredentialResponse;
 import com.gta.game.R;
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
-import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -114,41 +113,46 @@ public class LoginActivity extends AppCompatActivity {
 
     private void handleCredential(Credential credential) {
 
-        if (!(credential instanceof CustomCredential)) {
-            Log.e(TAG, "Unknown credential type");
-            return;
-        }
+    if (!(credential instanceof CustomCredential)) {
+        Log.e(TAG, "Unknown credential type");
+        return;
+    }
 
-        CustomCredential customCredential =
-                (CustomCredential) credential;
+    CustomCredential customCredential =
+            (CustomCredential) credential;
 
-        if (!TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(
-                customCredential.getType())) {
+    if (!TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(
+            customCredential.getType())) {
 
-            Log.e(TAG,
-                    "Credential is not Google ID token");
+        Log.e(TAG, "Credential is not Google ID token");
+        return;
+    }
 
-            return;
-        }
+    try {
 
-        try {
+        GoogleIdTokenCredential googleCredential =
+                GoogleIdTokenCredential.createFrom(
+                        customCredential.getData()
+                );
 
-            GoogleIdTokenCredential googleCredential =
-                    GoogleIdTokenCredential.createFrom(
-                            customCredential.getData()
-                    );
+        String idToken = googleCredential.getIdToken();
 
-            String idToken =
-                    googleCredential.getIdToken();
+        firebaseAuthWithGoogle(idToken);
 
-            firebaseAuthWithGoogle(idToken);
+    } catch (Exception e) {
 
-        } catch (GoogleIdTokenParsingException e) {
+        Log.e(TAG,
+                "Google token parsing/auth credential failed",
+                e);
 
-            Log.e(TAG,
-                    "Google token parsing failed",
-                    e);
-        }
+        runOnUiThread(() ->
+                Toast.makeText(
+                        LoginActivity.this,
+                        "Google Sign-In failed",
+                        Toast.LENGTH_LONG
+                ).show()
+        );
+    }
     }
 
     private void firebaseAuthWithGoogle(String idToken) {
