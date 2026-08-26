@@ -1,88 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/background"
-    android:padding="@dimen/margin_medium">
+    android:padding="30dp">
 
     <TextView
-        android:id="@+id/title1"
+        android:id="@+id/gameTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/client_name"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="35dp"
+        android:text="BHARAT VERSE RP"
         android:textColor="#FFFFFF"
-        android:textSize="@dimen/title1_text_size"
-        android:textStyle="bold"
-        android:layout_alignParentTop="true"
-        android:layout_alignParentStart="true"
-        android:layout_marginTop="@dimen/title_margin_top"
-        android:layout_marginStart="@dimen/horizontal_margin"
-        android:shadowColor="#000000"
-        android:shadowDx="2"
-        android:shadowDy="2"
-        android:shadowRadius="2"/>
+        android:textSize="30sp"
+        android:textStyle="bold"/>
 
     <TextView
-        android:id="@+id/title2"
+        android:id="@+id/usernameText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/samp_ver"
-        android:textColor="#808080"
-        android:textSize="@dimen/title2_text_size"
-        android:textStyle="bold"
-        android:layout_below="@id/title1"
-        android:layout_alignStart="@id/title1"
-        android:layout_marginTop="8dp"
-        android:shadowColor="#000000"
-        android:shadowDx="2"
-        android:shadowDy="2"
-        android:shadowRadius="2"/>
+        android:layout_below="@id/gameTitle"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="14dp"
+        android:text="@username"
+        android:textColor="#DDDDDD"
+        android:textSize="18sp"/>
 
     <TextView
-        android:id="@+id/authorText"
+        android:id="@+id/gcText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/authors"
-        android:textColor="#87CEEB"
-        android:textSize="@dimen/small_text_size"
-        android:layout_alignParentBottom="true"
-        android:layout_alignParentStart="true"
-        android:layout_marginBottom="@dimen/bottom_margin"
-        android:layout_marginStart="@dimen/horizontal_margin"
-        android:shadowColor="#000000"
-        android:shadowDx="1"
-        android:shadowDy="1"
-        android:shadowRadius="1"/>
-
-    <TextView
-        android:id="@+id/bugText"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/bug_info"
-        android:textColor="#FFFFFF"
-        android:textSize="@dimen/medium_text_size"
-        android:layout_above="@id/authorText"
-        android:layout_alignStart="@id/authorText"
-        android:layout_marginBottom="8dp"
-        android:shadowColor="#000000"
-        android:shadowDx="1"
-        android:shadowDy="1"
-        android:shadowRadius="1"/>
+        android:layout_below="@id/usernameText"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="16dp"
+        android:text="GC  0"
+        android:textColor="#FFD54A"
+        android:textSize="22sp"
+        android:textStyle="bold"/>
 
     <Button
         android:id="@+id/startButton"
-        android:layout_width="@dimen/button_width"
-        android:layout_height="@dimen/button_height"
-        android:text="@string/play_bth"
-        android:textSize="@dimen/button_text_size"
-        android:textStyle="bold"
+        android:layout_width="280dp"
+        android:layout_height="64dp"
         android:layout_alignParentBottom="true"
-        android:layout_alignParentEnd="true"
-        android:layout_marginBottom="@dimen/bottom_margin"
-        android:layout_marginEnd="@dimen/horizontal_margin"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="45dp"
         android:background="@drawable/button"
+        android:text="START"
         android:textColor="#FFFFFF"
-        android:elevation="8dp"/>
+        android:textSize="20sp"
+        android:textStyle="bold"/>
 
 </RelativeLayout>
