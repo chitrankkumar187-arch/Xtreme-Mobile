@@ -10,6 +10,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.Toast;
+import android.view.inputmethod.EditorInfo;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -68,10 +69,20 @@ public class UsernameActivity extends AppCompatActivity {
         }
 
         setupUsernameInput();
-
+        
         createUsernameButton.setOnClickListener(
-                v -> createUsername()
+            v -> createUsername()
         );
+        
+        usernameInput.setOnEditorActionListener((v, actionId, event) -> {
+            
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                createUsername();
+                return true;
+            }
+            
+            return false;
+        });
     }
 
     private void setupUsernameInput() {
