@@ -65,6 +65,16 @@ ButtonPanel::ButtonPanel()
         if(m_bAlt->visible())
             LocalPlayerKeys.bKeys[ePadKeys::KEY_WALK] = true;
     });
+
+    m_bDriveVehicle =
+		new Button("DRIVE", UISettings::fontSize() / 2);
+
+    m_bPassengerVehicle =
+		new Button("PASSENGER", UISettings::fontSize() / 2);
+	
+	m_bDriveVehicle->setVisible(false);
+	m_bPassengerVehicle->setVisible(false);
+	
     m_bEsc->setCallback([m_bEsc]() {
         if (pNetGame && m_bEsc->visible()) {
             CTextDrawPool *pTextDrawPool = pNetGame->GetTextDrawPool();
