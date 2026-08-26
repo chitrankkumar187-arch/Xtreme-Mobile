@@ -24,8 +24,11 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Restore BharatVerse debug keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.BHARATVERSE_KEYSTORE_BASE64 }}
         run: |
-          echo "${{ secrets.BHARATVERSE_KEYSTORE_BASE64 }}" | base64 -d > bharatverse-debug.jks
+          printf '%s' "$KEYSTORE_B64" | tr -d '\r\n\t ' | base64 --decode > bharatverse-debug.jks
+          test -s bharatverse-debug.jks
           ls -lh bharatverse-debug.jks
 
       - name: Make gradlew executable
