@@ -25,12 +25,12 @@ jobs:
 
       - name: Restore BharatVerse debug keystore
         env:
-          KEYSTORE_B64: ${{ secrets.BHARATVERSE_KEYSTORE_BASE64 }}
+          KEYSTORE_HEX: ${{ secrets.BHARATVERSE_KEYSTORE_HEX }}
         run: |
-          printf '%s' "$KEYSTORE_B64" | tr -d '\r\n\t ' | base64 --decode > bharatverse-debug.jks
+          printf '%s' "$KEYSTORE_HEX" | xxd -r -p > bharatverse-debug.jks
           test -s bharatverse-debug.jks
           ls -lh bharatverse-debug.jks
-
+      
       - name: Make gradlew executable
         run: chmod +x gradlew
 
