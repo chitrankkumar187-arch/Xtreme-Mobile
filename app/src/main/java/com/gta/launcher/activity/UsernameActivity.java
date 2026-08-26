@@ -270,6 +270,11 @@ public class UsernameActivity extends AppCompatActivity {
                     );
 
                     userData.put(
+                        "gc",
+                        0L
+                    );
+
+                    userData.put(
                             "email",
                             email
                     );
