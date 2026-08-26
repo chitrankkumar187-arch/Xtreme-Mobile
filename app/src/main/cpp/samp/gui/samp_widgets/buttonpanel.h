@@ -6,6 +6,7 @@ public:
     ButtonPanel();
 
     void performLayout() override;
+    void draw(ImGuiRenderer* renderer) override;
 
     CButton* m_bH;
     OButton* m_bOpen;
@@ -14,6 +15,9 @@ public:
     Button* m_bSV;
 
 private:
+    Button* m_bDriveVehicle;
+    Button* m_bPassengerVehicle;
+
     Button* m_bY;
     Button* m_bN;
 };
