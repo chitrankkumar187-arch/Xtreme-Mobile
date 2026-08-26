@@ -62,58 +62,75 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void startGoogleSignIn() {
+    requestGoogleCredential(true);
+    }
 
-        String serverClientId =
-                getString(R.string.default_web_client_id);
+    private void requestGoogleCredential(boolean authorizedOnly) {
 
-        GetGoogleIdOption googleIdOption =
-                new GetGoogleIdOption.Builder()
-                        .setServerClientId(serverClientId)
-                        .setFilterByAuthorizedAccounts(false)
-                        .setAutoSelectEnabled(false)
-                        .build();
+    String serverClientId =
+            getString(R.string.default_web_client_id);
 
-        GetCredentialRequest request =
-                new GetCredentialRequest.Builder()
-                        .addCredentialOption(googleIdOption)
-                        .build();
+    GetGoogleIdOption googleIdOption =
+            new GetGoogleIdOption.Builder()
+                    .setServerClientId(serverClientId)
+                    .setFilterByAuthorizedAccounts(authorizedOnly)
+                    .setAutoSelectEnabled(false)
+                    .build();
 
-        credentialManager.getCredentialAsync(
-                this,
-                request,
-                null,
-                executor,
-                new androidx.credentials.CredentialManagerCallback<
-                        GetCredentialResponse,
-                        androidx.credentials.exceptions.GetCredentialException>() {
+    GetCredentialRequest request =
+            new GetCredentialRequest.Builder()
+                    .addCredentialOption(googleIdOption)
+                    .build();
 
-                    @Override
-                    public void onResult(GetCredentialResponse result) {
-                        handleCredential(result.getCredential());
-                    }
+    credentialManager.getCredentialAsync(
+            this,
+            request,
+            null,
+            executor,
+            new androidx.credentials.CredentialManagerCallback<
+                    GetCredentialResponse,
+                    androidx.credentials.exceptions.GetCredentialException>() {
 
-                    @Override
-                    public void onError(
-                        androidx.credentials.exceptions.GetCredentialException e) {
-                        
-                        Log.e(TAG, "Credential error class = "
-                              + e.getClass().getName(), e);
-                        
-                        Log.e(TAG, "Credential error message = "
-                              + e.getMessage());
-                        
-                        runOnUiThread(() ->
-                                      Toast.makeText(
-                                          LoginActivity.this,
-                                          e.getClass().getSimpleName()
-                                          + ": "
-                                          + e.getMessage(),
-                                          Toast.LENGTH_LONG
-                                      ).show()
-                                     );
-                    }
+                @Override
+                public void onResult(GetCredentialResponse result) {
+                    handleCredential(result.getCredential());
                 }
-        );
+
+                @Override
+                public void onError(
+                        androidx.credentials.exceptions.GetCredentialException e) {
+
+                    Log.e(TAG,
+                            "Credential request failed: "
+                                    + e.getClass().getName()
+                                    + " / "
+                                    + e.getMessage(),
+                            e);
+
+                    if (e instanceof androidx.credentials.exceptions.NoCredentialException
+                            && authorizedOnly) {
+
+                        Log.d(TAG,
+                                "No authorized Google account found. Retrying with all accounts.");
+
+                        runOnUiThread(() ->
+                                requestGoogleCredential(false)
+                        );
+
+                        return;
+                    }
+
+                    runOnUiThread(() ->
+                            Toast.makeText(
+                                    LoginActivity.this,
+                                    "Google Sign-In failed: "
+                                            + e.getMessage(),
+                                    Toast.LENGTH_LONG
+                            ).show()
+                    );
+                }
+            }
+    );
     }
 
     private void handleCredential(Credential credential) {
