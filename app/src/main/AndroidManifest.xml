@@ -113,6 +113,17 @@
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustPan"
             android:exported="true" />
+        <activity
+            android:name="com.gta.launcher.activity.ServerSelectionActivity"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar.FullScreen"
+            android:exported="false" />
+
+        <activity
+            android:name="com.gta.launcher.activity.CharacterSelectionActivity"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar.FullScreen"
+            android:exported="false" />
 
     </application>
 
