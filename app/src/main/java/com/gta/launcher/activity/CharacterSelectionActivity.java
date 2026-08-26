@@ -26,6 +26,7 @@ import com.google.firebase.firestore.FieldValue;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import android.text.InputFilter;
 
 public class CharacterSelectionActivity extends AppCompatActivity {
 
@@ -221,7 +222,11 @@ public class CharacterSelectionActivity extends AppCompatActivity {
         input.setHint(
                 "Example: Chitrank_Yadav"
         );
-        input.setMaxLength(24);
+        input.setFilters(
+            new InputFilter[]{
+                new InputFilter.LengthFilter(24)
+            }
+        );
 
         LinearLayout container =
                 new LinearLayout(this);
