@@ -29,6 +29,9 @@ private:
 
 	ImColor m_color;
 	ImColor m_colorFocused;
+    bool m_AVisible = false;
+
+    RwTexture* m_texture;
 };
 
 class CButton : public Widget
