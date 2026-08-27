@@ -417,16 +417,11 @@ void ButtonPanel::performLayout()
     {
         m_bG->setFixedSize(
             ImVec2(105.0f, 105.0f)
-        );
+            );
 
-        /*
-         * Place the passenger button on the
-         * right side, just to the left of the
-         * existing GTA vehicle/drive button.
-         */
         m_bG->setPosition(
-            ImVec2(1690.0f, 430.0f)
-        );
+            ImVec2(1925.0f, 215.0f)
+            );
     }
 }
 
