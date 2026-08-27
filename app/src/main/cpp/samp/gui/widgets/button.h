@@ -5,89 +5,171 @@
 class Button : public Widget
 {
 public:
-	Button(const std::string& caption, float font_size = 0.0f);
+    Button(const std::string& caption, float font_size = 0.0f);
 
-	const std::string& caption() const { return m_label->text(); }
-	void setCaption(const std::string& caption) { m_label->setText(caption); }
+    const std::string& caption() const
+    {
+        return m_label->text();
+    }
 
-	std::function<void()> callback() { return m_callback; }
-	void setCallback(const std::function<void()>& callback) { m_callback = callback; }
-	
-	void setColor(const ImColor& color) { m_color = color; }
-	void setColorFocused(const ImColor& color) { m_colorFocused = color; }
-	void setCaptionColor(const ImColor& color) { m_label->setColor(color); }
+    void setCaption(const std::string& caption)
+    {
+        m_label->setText(caption);
+    }
 
-	virtual void performLayout() override;
+    std::function<void()> callback()
+    {
+        return m_callback;
+    }
 
-	virtual void draw(ImGuiRenderer* renderer) override;
+    void setCallback(const std::function<void()>& callback)
+    {
+        m_callback = callback;
+    }
 
-	virtual void touchPopEvent() override;
+    void setColor(const ImColor& color)
+    {
+        m_color = color;
+    }
+
+    void setColorFocused(const ImColor& color)
+    {
+        m_colorFocused = color;
+    }
+
+    void setCaptionColor(const ImColor& color)
+    {
+        m_label->setColor(color);
+    }
+
+    virtual void performLayout() override;
+    virtual void draw(ImGuiRenderer* renderer) override;
+    virtual void touchPopEvent() override;
 
 private:
-	Label* m_label;
-	std::function<void()> m_callback;
+    Label* m_label;
+    std::function<void()> m_callback;
 
-	ImColor m_color;
-	ImColor m_colorFocused;
-
-    RwTexture* m_texture;
+    ImColor m_color;
+    ImColor m_colorFocused;
 };
 
 class CButton : public Widget
 {
 public:
-	CButton(const std::string& caption, float font_size = 0.0f);
+    CButton(const std::string& caption, float font_size = 0.0f);
 
-	const std::string& caption() const { return m_label->text(); }
-	void setCaption(const std::string& caption) { m_label->setText(caption); }
+    const std::string& caption() const
+    {
+        return m_label->text();
+    }
 
-	std::function<void()> callback() { return m_callback; }
-	void setCallback(const std::function<void()>& callback) { m_callback = callback; }
+    void setCaption(const std::string& caption)
+    {
+        m_label->setText(caption);
+    }
 
-	void setColor(const ImColor& color) { m_color = color; }
-	void setColorFocused(const ImColor& color) { m_colorFocused = color; }
-	void setAVisible(bool v) { m_AVisible = v; }
+    std::function<void()> callback()
+    {
+        return m_callback;
+    }
 
-	virtual void performLayout() override;
+    void setCallback(const std::function<void()>& callback)
+    {
+        m_callback = callback;
+    }
 
-	virtual void draw(ImGuiRenderer* renderer) override;
+    void setColor(const ImColor& color)
+    {
+        m_color = color;
+    }
 
-	virtual void touchPopEvent() override;
+    void setColorFocused(const ImColor& color)
+    {
+        m_colorFocused = color;
+    }
+
+    void setAVisible(bool v)
+    {
+        m_AVisible = v;
+    }
+
+    // Set an icon/texture for this button.
+    void setTexture(RwTexture* texture)
+    {
+        m_texture = texture;
+    }
+
+    // Hide the text label and use only the texture.
+    void setTextureMode(bool enabled)
+    {
+        m_textureMode = enabled;
+
+        if (m_label)
+            m_label->setVisible(!enabled);
+    }
+
+    virtual void performLayout() override;
+    virtual void draw(ImGuiRenderer* renderer) override;
+    virtual void touchPopEvent() override;
 
 private:
-	Label* m_label;
-	std::function<void()> m_callback;
+    Label* m_label;
+    std::function<void()> m_callback;
 
-	ImColor m_color;
-	ImColor m_colorFocused;
-	bool m_AVisible = false;
+    ImColor m_color;
+    ImColor m_colorFocused;
+
+    bool m_AVisible = false;
+
+    RwTexture* m_texture = nullptr;
+    bool m_textureMode = false;
 };
 
-//>> Button
+// >> Button
 class OButton : public Widget
 {
 public:
-	OButton(const std::string& caption, float font_size = 0.0f);
+    OButton(const std::string& caption, float font_size = 0.0f);
 
-	const std::string& caption() const { return m_label->text(); }
-	void setCaption(const std::string& caption) { m_label->setText(caption); }
+    const std::string& caption() const
+    {
+        return m_label->text();
+    }
 
-	std::function<void()> callback() { return m_callback; }
-	void setCallback(const std::function<void()>& callback) { m_callback = callback; }
+    void setCaption(const std::string& caption)
+    {
+        m_label->setText(caption);
+    }
 
-	void setColor(const ImColor& color) { m_color = color; }
-	void setColorFocused(const ImColor& color) { m_colorFocused = color; }
+    std::function<void()> callback()
+    {
+        return m_callback;
+    }
 
-	virtual void performLayout() override;
+    void setCallback(const std::function<void()>& callback)
+    {
+        m_callback = callback;
+    }
 
-	virtual void draw(ImGuiRenderer* renderer) override;
+    void setColor(const ImColor& color)
+    {
+        m_color = color;
+    }
 
-	virtual void touchPopEvent() override;
+    void setColorFocused(const ImColor& color)
+    {
+        m_colorFocused = color;
+    }
+
+    virtual void performLayout() override;
+    virtual void draw(ImGuiRenderer* renderer) override;
+    virtual void touchPopEvent() override;
 
 private:
-	Label* m_label;
-	std::function<void()> m_callback;
+    Label* m_label;
+    std::function<void()> m_callback;
 
-	ImColor m_color;
-	ImColor m_colorFocused;
+    ImColor m_color;
+    ImColor m_colorFocused;
 };
