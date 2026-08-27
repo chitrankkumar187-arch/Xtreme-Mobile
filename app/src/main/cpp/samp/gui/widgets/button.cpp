@@ -70,7 +70,8 @@ void CButton::performLayout()
 
 void CButton::draw(ImGuiRenderer* renderer)
 {
-    if (!OpenButton) return;
+    if (!OpenButton && !m_AVisible)
+        return;
 
     // راوندید و بێ outline
     renderer->drawRect(
