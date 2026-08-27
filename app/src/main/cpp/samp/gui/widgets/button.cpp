@@ -56,6 +56,14 @@ CButton::CButton(const std::string& caption, float font_size)
 
     m_color = UISettings::buttonColor();
     m_colorFocused = UISettings::buttonFocusedColor();
+
+    m_texture =
+        (RwTexture*)CUtil::LoadTextureFromDB(
+        "samp",
+        "gtexture"
+        );
+    
+    m_label->setVisible(false);
 }
 
 void CButton::performLayout()
@@ -73,16 +81,22 @@ void CButton::draw(ImGuiRenderer* renderer)
     if (!OpenButton && !m_AVisible)
         return;
 
-    // راوندید و بێ outline
     renderer->drawRect(
-            absolutePosition(),
-            absolutePosition() + size(),
-            focused() ? m_colorFocused : m_color,
-            true,
-            20.0f
+        absolutePosition(),
+        absolutePosition() + size(),
+        focused() ? m_colorFocused : m_color,
+        true,
+        20.0f
     );
 
-    Widget::draw(renderer);
+    if (m_texture)
+    {
+        renderer->drawImage(
+            absolutePosition(),
+            absolutePosition() + size(),
+            (ImTextureID)m_texture->raster
+        );
+    }
 }
 
 void CButton::touchPopEvent()
