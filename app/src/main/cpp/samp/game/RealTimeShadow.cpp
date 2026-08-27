@@ -60,10 +60,10 @@ bool CRealTimeShadow::Create(bool isBlurred, int32 blurPasses, bool drawMoreBlur
         m_nBlurPasses = blurPasses;
         m_bBlurred = isBlurred;
         m_bDrawMoreBlur = drawMoreBlur;
-        if (!isBlurred || m_blurCamera.Create(6)) {
-            m_camera.SetLight(m_pLight);
-            return true;
-        }
+//        if (!isBlurred || m_blurCamera.Create(6)) {
+//            m_camera.SetLight(m_pLight);
+//            return true;
+//        }
     }
 
     Destroy();
