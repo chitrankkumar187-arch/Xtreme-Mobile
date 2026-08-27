@@ -978,7 +978,7 @@ void CGame::Process() {
 
         ((void (*)()) (g_libGTASA + 0x5CF9E8))(); // CCoronas::DoSunAndMoon()
         ((void (*)()) (g_libGTASA + 0x5CDF50))(); // CCoronas::Update()
-        ((void (*)()) (g_libGTASA + 0x5EB814))(); // CShadows::UpdatePermanentShadows()
+ //     ((void (*)()) (g_libGTASA + 0x5EB814))(); // CShadows::UpdatePermanentShadows()
 
         // CPlantMgr::Update
 
