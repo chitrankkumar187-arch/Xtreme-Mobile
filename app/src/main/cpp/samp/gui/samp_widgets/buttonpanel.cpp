@@ -4,6 +4,7 @@
 #include "net/netgame.h"
 #include "net/localplayer.h"
 #include "playertablist.h"
+#include "util/CUtil.h"
 
 extern UI* pUI;
 extern CNetGame* pNetGame;
@@ -16,6 +17,10 @@ int Tab = 0;
 ButtonPanel::ButtonPanel()
     : Layout(Orientation::HORIZONTAL)
 {
+    //==================================================
+    // Standard buttons
+    //==================================================
+
     m_bTab =
         new Button(
             "TAB",
@@ -82,19 +87,17 @@ ButtonPanel::ButtonPanel()
             UISettings::fontSize() / 2
         );
 
-    /*
-     * EXISTING PASSENGER BUTTON
-     */
+    //==================================================
+    // Existing passenger button
+    //==================================================
+
     m_bG =
         new CButton(
             "G",
             UISettings::fontSize() / 2
         );
 
-    /*
-     * Load the EXISTING gtexture from the SAMP
-     * texture database.
-     */
+    // Existing texture from SAMP texture database.
     RwTexture* passengerTexture =
         (RwTexture*)CUtil::LoadTextureFromDB(
             "samp",
@@ -103,25 +106,52 @@ ButtonPanel::ButtonPanel()
 
     m_bG->setTexture(passengerTexture);
 
-    /*
-     * Hide "G" text and use gtexture instead.
-     */
+    // Hide the "G" text and use the icon instead.
     m_bG->setTextureMode(true);
 
-    /*
-     * Allow this button to be rendered while
-     * the expandable button panel is closed.
-     */
+    // Allow G to render even when OpenButton is false.
     m_bG->setAVisible(true);
 
-    /*
-     * Initially hidden.
-     * game.cpp will update this every frame.
-     */
+    // Start hidden. game.cpp will update this every frame.
     m_bG->setVisible(false);
 
+    //==================================================
+    // Existing other buttons
+    //==================================================
 
-    //================ Callbacks =================//
+    CButton* m_bFOOD =
+        new CButton(
+            "FOOD",
+            UISettings::fontSize() / 2
+        );
+
+    CButton* m_bGPS =
+        new CButton(
+            "GPS",
+            UISettings::fontSize() / 2
+        );
+
+    CButton* m_bD =
+        new CButton(
+            "D",
+            UISettings::fontSize() / 2
+        );
+
+    CButton* m_bUSE =
+        new CButton(
+            "USE",
+            UISettings::fontSize() / 2
+        );
+
+    CButton* m_b2 =
+        new CButton(
+            "2",
+            UISettings::fontSize() / 2
+        );
+
+    //==================================================
+    // Callbacks
+    //==================================================
 
     m_bSV->setCallback([]()
     {
@@ -176,8 +206,10 @@ ButtonPanel::ButtonPanel()
     m_bAlt->setCallback([this]()
     {
         if (m_bAlt->visible())
+        {
             LocalPlayerKeys
                 .bKeys[ePadKeys::KEY_WALK] = true;
+        }
     });
 
 
@@ -250,10 +282,10 @@ ButtonPanel::ButtonPanel()
 
 
     /*
-     * EXISTING PASSENGER LOGIC.
+     * EXISTING PASSENGER LOGIC
      *
-     * We are NOT creating another passenger
-     * system here.
+     * G button -> bNeedEnterVehicle
+     * Native passenger entry remains untouched.
      */
     m_bG->setCallback([this]()
     {
@@ -267,7 +299,9 @@ ButtonPanel::ButtonPanel()
     m_bGPS->setCallback([]()
     {
         if (pNetGame)
+        {
             pNetGame->SendChatCommand("/gps");
+        }
     });
 
 
@@ -294,38 +328,65 @@ ButtonPanel::ButtonPanel()
         }
     });
 
-
-    //================ Children =================//
+    //==================================================
+    // Children
+    //==================================================
 
     this->addChild(m_bClose);
+
+    //this->addChild(m_bBind);
+
     this->addChild(m_bTab);
+
     this->addChild(m_bAlt);
+
     this->addChild(m_bEsc);
+
     this->addChild(m_bSV);
+
     this->addChild(m_bH);
+
     this->addChild(m_bF);
+
+    //if (Server == 10)
+    //    this->addChild(m_bP);
+
     this->addChild(m_bY);
+
     this->addChild(m_bN);
 
-    /*
-     * Existing passenger button.
-     */
+    //if (Server == 24)
+    //    this->addChild(m_bD);
+
+    //if (Server == 24)
+    //    this->addChild(m_bUSE);
+
+    // Existing passenger button
     this->addChild(m_bG);
 
+    //this->addChild(m_bFOOD);
+
+    //if (Server == 21)
+    //    this->addChild(m_bGPS);
+
     this->addChild(m_b2);
+
     this->addChild(m_bOpen);
 }
 
 
-/*
- * Normal layout + passenger button position.
- */
+//======================================================
+// Layout
+//======================================================
+
 void ButtonPanel::performLayout()
 {
     Layout::performLayout();
 
     if (m_bAlt)
+    {
         m_bAlt->setVisible(true);
+    }
 
     if (m_bOpen && m_bTab)
     {
@@ -348,11 +409,9 @@ void ButtonPanel::performLayout()
     }
 
     /*
-     * Passenger button size.
+     * Existing passenger button size and position.
      *
-     * We set this AFTER Layout::performLayout()
-     * so the hidden "G" label cannot determine
-     * the button size.
+     * This is the first test position.
      */
     if (m_bG)
     {
@@ -361,13 +420,9 @@ void ButtonPanel::performLayout()
         );
 
         /*
-         * Approximate logical 1920x1080 position:
-         *
-         * Existing GTA drive button is on the
-         * lower-right side.
-         *
-         * Put passenger button immediately
-         * to its left.
+         * Place the passenger button on the
+         * right side, just to the left of the
+         * existing GTA vehicle/drive button.
          */
         m_bG->setPosition(
             ImVec2(1690.0f, 430.0f)
@@ -376,13 +431,10 @@ void ButtonPanel::performLayout()
 }
 
 
-/*
- * Existing G button:
- *
- * Vehicle nearby  -> visible
- * Vehicle far     -> hidden
- * Already inside  -> hidden
- */
+//======================================================
+// Existing passenger button visibility
+//======================================================
+
 void ButtonPanel::updateVehiclePassengerButton()
 {
     bool showPassengerButton = false;
@@ -403,7 +455,8 @@ void ButtonPanel::updateVehiclePassengerButton()
                     localPlayer->GetPlayerPed();
 
                 /*
-                 * Only show on foot.
+                 * Passenger button only appears
+                 * while the player is on foot.
                  */
                 if (playerPed &&
                     !playerPed->IsInVehicle())
@@ -431,6 +484,10 @@ void ButtonPanel::updateVehiclePassengerButton()
                                     vehicle->m_pVehicle->
                                     GetDistanceFromLocalPlayerPed();
 
+                                /*
+                                 * Same proximity logic
+                                 * used by passenger entry.
+                                 */
                                 if (distance <= 8.0f)
                                 {
                                     showPassengerButton = true;
