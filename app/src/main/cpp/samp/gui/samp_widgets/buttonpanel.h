@@ -7,8 +7,7 @@ public:
 
     void performLayout() override;
 
-    // Updates the existing passenger (G) button
-    // according to the nearest vehicle.
+    // Updates the existing G passenger button.
     void updateVehiclePassengerButton();
 
     CButton* m_bH;
