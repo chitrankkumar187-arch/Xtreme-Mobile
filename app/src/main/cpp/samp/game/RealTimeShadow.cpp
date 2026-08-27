@@ -56,7 +56,7 @@ bool CRealTimeShadow::Create(bool isBlurred, int32 blurPasses, bool drawMoreBlur
 
     rwObjectHasFrameSetFrame(m_pLight, RwFrameCreate());
 
-    if (m_camera->Create(7)) {
+    if (m_camera->Create(8)) {
         m_nBlurPasses = blurPasses;
         m_bBlurred = isBlurred;
         m_bDrawMoreBlur = drawMoreBlur;
