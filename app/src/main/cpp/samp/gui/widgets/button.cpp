@@ -87,8 +87,11 @@ void CButton::draw(ImGuiRenderer* renderer)
 
 void CButton::touchPopEvent()
 {
-    if (!OpenButton) return;
-    if (m_callback) m_callback();
+    if (!OpenButton && !m_AVisible)
+        return;
+
+    if (m_callback)
+        m_callback();
 }
 
 
