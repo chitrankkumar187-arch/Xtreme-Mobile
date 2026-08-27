@@ -1,15 +1,24 @@
 #include "main.h"
 #include "gui/gui.h"
 #include "button.h"
+#include "util/CUtil.h"
 
 extern bool OpenButton;
 
 //============== Default Button =================//
+
 Button::Button(const std::string& caption, float font_size)
 {
     m_callback = nullptr;
 
-    m_label = new Label(caption, ImColor(1.0f, 1.0f, 1.0f), false, font_size);
+    m_label =
+        new Label(
+            caption,
+            ImColor(1.0f, 1.0f, 1.0f),
+            false,
+            font_size
+        );
+
     this->addChild(m_label);
 
     m_color = UISettings::buttonColor();
@@ -21,20 +30,27 @@ void Button::performLayout()
     float padding = UISettings::padding();
 
     m_label->performLayout();
-    this->setSize(m_label->size() + ImVec2(padding * 2, padding));
 
-    m_label->setPosition((size() - m_label->size()) / 2);
+    this->setSize(
+        m_label->size() +
+        ImVec2(padding * 2, padding)
+    );
+
+    m_label->setPosition(
+        (size() - m_label->size()) / 2
+    );
 }
 
 void Button::draw(ImGuiRenderer* renderer)
 {
-    // بەتنە راوندید کراوە و outline لابراوە
     renderer->drawRect(
-            absolutePosition(),
-            absolutePosition() + size(),
-            focused() ? m_colorFocused : m_color,
-            true,
-            20.0f // ✅ radius
+        absolutePosition(),
+        absolutePosition() + size(),
+        focused()
+            ? m_colorFocused
+            : m_color,
+        true,
+        20.0f
     );
 
     Widget::draw(renderer);
@@ -42,28 +58,34 @@ void Button::draw(ImGuiRenderer* renderer)
 
 void Button::touchPopEvent()
 {
-    if (m_callback) m_callback();
+    if (m_callback)
+        m_callback();
 }
 
 
 //============== Custom Button =================//
-CButton::CButton(const std::string& caption, float font_size)
+
+CButton::CButton(
+    const std::string& caption,
+    float font_size)
 {
     m_callback = nullptr;
 
-    m_label = new Label(caption, ImColor(1.0f, 1.0f, 1.0f), false, font_size);
+    m_label =
+        new Label(
+            caption,
+            ImColor(1.0f, 1.0f, 1.0f),
+            false,
+            font_size
+        );
+
     this->addChild(m_label);
 
     m_color = UISettings::buttonColor();
     m_colorFocused = UISettings::buttonFocusedColor();
 
-    m_texture =
-        (RwTexture*)CUtil::LoadTextureFromDB(
-        "samp",
-        "gtexture"
-        );
-    
-    m_label->setVisible(false);
+    m_texture = nullptr;
+    m_textureMode = false;
 }
 
 void CButton::performLayout()
@@ -71,9 +93,18 @@ void CButton::performLayout()
     float padding = UISettings::padding();
 
     m_label->performLayout();
-    this->setSize(m_label->size() + ImVec2(padding * 2, padding));
 
-    m_label->setPosition((size() - m_label->size()) / 2);
+    if (!m_textureMode)
+    {
+        this->setSize(
+            m_label->size() +
+            ImVec2(padding * 2, padding)
+        );
+
+        m_label->setPosition(
+            (size() - m_label->size()) / 2
+        );
+    }
 }
 
 void CButton::draw(ImGuiRenderer* renderer)
@@ -81,22 +112,38 @@ void CButton::draw(ImGuiRenderer* renderer)
     if (!OpenButton && !m_AVisible)
         return;
 
+    /*
+     * Keep the existing rounded button background.
+     */
     renderer->drawRect(
         absolutePosition(),
         absolutePosition() + size(),
-        focused() ? m_colorFocused : m_color,
+        focused()
+            ? m_colorFocused
+            : m_color,
         true,
         20.0f
     );
 
-    if (m_texture)
+    /*
+     * Texture mode:
+     * draw the icon instead of the "G" text.
+     */
+    if (m_textureMode && m_texture)
     {
         renderer->drawImage(
             absolutePosition(),
             absolutePosition() + size(),
             (ImTextureID)m_texture->raster
         );
+
+        return;
     }
+
+    /*
+     * Normal CButton behavior.
+     */
+    Widget::draw(renderer);
 }
 
 void CButton::touchPopEvent()
@@ -110,11 +157,21 @@ void CButton::touchPopEvent()
 
 
 //============== OButton =================//
-OButton::OButton(const std::string& caption, float font_size)
+
+OButton::OButton(
+    const std::string& caption,
+    float font_size)
 {
     m_callback = nullptr;
 
-    m_label = new Label(caption, ImColor(1.0f, 1.0f, 1.0f), false, font_size);
+    m_label =
+        new Label(
+            caption,
+            ImColor(1.0f, 1.0f, 1.0f),
+            false,
+            font_size
+        );
+
     this->addChild(m_label);
 
     m_color = UISettings::buttonColor();
@@ -126,36 +183,47 @@ void OButton::performLayout()
     float padding = UISettings::padding();
 
     m_label->performLayout();
-    this->setSize(m_label->size() + ImVec2(padding * 2, padding));
 
-    m_label->setPosition((size() - m_label->size()) / 2);
+    this->setSize(
+        m_label->size() +
+        ImVec2(padding * 2, padding)
+    );
+
+    m_label->setPosition(
+        (size() - m_label->size()) / 2
+    );
 }
 
 void OButton::draw(ImGuiRenderer* renderer)
 {
     if (OpenButton)
     {
-        // گرتنی پۆزیشنی لادراو
-        this->setPosition(ImVec2(-150.0f, -150.0f));
+        this->setPosition(
+            ImVec2(-150.0f, -150.0f)
+        );
+
         return;
     }
 
-    // راوندید و بێ outline
     renderer->drawRect(
-            absolutePosition(),
-            absolutePosition() + size(),
-            focused() ? m_colorFocused : m_color,
-            true,
-            20.0f
+        absolutePosition(),
+        absolutePosition() + size(),
+        focused()
+            ? m_colorFocused
+            : m_color,
+        true,
+        20.0f
     );
 
     Widget::draw(renderer);
 
-    // دووبارە پۆزیشنی ئاسایی
-    this->setPosition(ImVec2(15.0f, 15.0f));
+    this->setPosition(
+        ImVec2(15.0f, 15.0f)
+    );
 }
 
 void OButton::touchPopEvent()
 {
-    if (m_callback) m_callback();
+    if (m_callback)
+        m_callback();
 }
