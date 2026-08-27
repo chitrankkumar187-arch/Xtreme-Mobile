@@ -14,7 +14,7 @@ void CRealTimeShadowManager::Init() {
 
     for (auto& shdw : m_apShadows) {
         shdw = new CRealTimeShadow();
-        shdw->Create(true, 0, true);
+        shdw->Create(false, 0, false);
     }
 
     m_BlurCamera.Create(6);
