@@ -844,18 +844,27 @@ void CGame::Process() {
 
     if (pNetGame)
     {
-        if(pGame && pGame->FindPlayerPed() && pUI && pUI->buttonpanel() && pUI->buttonpanel()->m_bH)
+		if (pGame &&
+            pGame->FindPlayerPed() &&
+            pUI &&
+            pUI->buttonpanel())
         {
-            if(pGame->FindPlayerPed()->IsInVehicle())
+            if (pUI->buttonpanel()->m_bH)
             {
-                pUI->buttonpanel()->m_bH->setCaption("D/B");
+                if (pGame->FindPlayerPed()->IsInVehicle())
+                {
+                    pUI->buttonpanel()->m_bH->setCaption("D/B");
+                }
+                else
+                {
+                    pUI->buttonpanel()->m_bH->setCaption("H");
+                }
             }
-            else
-                pUI->buttonpanel()->m_bH->setCaption("H");
+
+            // Update existing passenger G button every frame.
+            pUI->buttonpanel()->updateVehiclePassengerButton();
         }
-
     }
-
     ProcessMainThreadTasks();
 
     uint32_t CurrentTimeInCycles;
