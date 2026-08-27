@@ -16,65 +16,112 @@ int Tab = 0;
 ButtonPanel::ButtonPanel()
     : Layout(Orientation::HORIZONTAL)
 {
-    m_bTab = new Button("TAB", UISettings::fontSize() / 2);
-    m_bOpen = new OButton(">>", UISettings::fontSize() / 2);
+    m_bTab =
+        new Button(
+            "TAB",
+            UISettings::fontSize() / 2
+        );
+
+    m_bOpen =
+        new OButton(
+            ">>",
+            UISettings::fontSize() / 2
+        );
 
     CButton* m_bClose =
-        new CButton("<<", UISettings::fontSize() / 2);
+        new CButton(
+            "<<",
+            UISettings::fontSize() / 2
+        );
 
-    m_bAlt = new Button("ALT", UISettings::fontSize() / 2);
+    m_bAlt =
+        new Button(
+            "ALT",
+            UISettings::fontSize() / 2
+        );
 
     CButton* m_bEsc =
-        new CButton("ESC", UISettings::fontSize() / 2);
+        new CButton(
+            "ESC",
+            UISettings::fontSize() / 2
+        );
 
     CButton* m_bSV =
-        new CButton("SV", UISettings::fontSize() / 2);
+        new CButton(
+            "SV",
+            UISettings::fontSize() / 2
+        );
 
     m_bH =
-        new CButton("H", UISettings::fontSize() / 2);
+        new CButton(
+            "H",
+            UISettings::fontSize() / 2
+        );
 
     CButton* m_bY =
-        new CButton("Y", UISettings::fontSize() / 2);
+        new CButton(
+            "Y",
+            UISettings::fontSize() / 2
+        );
 
     CButton* m_bN =
-        new CButton("N", UISettings::fontSize() / 2);
+        new CButton(
+            "N",
+            UISettings::fontSize() / 2
+        );
 
     CButton* m_bF =
-        new CButton("F", UISettings::fontSize() / 2);
+        new CButton(
+            "F",
+            UISettings::fontSize() / 2
+        );
 
     CButton* m_bP =
-        new CButton("+", UISettings::fontSize() / 2);
-
-    // EXISTING PASSENGER BUTTON
-    m_bG =
-        new CButton("G", UISettings::fontSize() / 2);
-
-    CButton* m_bFOOD =
-        new CButton("FOOD", UISettings::fontSize() / 2);
-
-    CButton* m_bGPS =
-        new CButton("GPS", UISettings::fontSize() / 2);
-
-    CButton* m_bD =
-        new CButton("D", UISettings::fontSize() / 2);
-
-    CButton* m_bUSE =
-        new CButton("USE", UISettings::fontSize() / 2);
-
-    CButton* m_b2 =
-        new CButton("2", UISettings::fontSize() / 2);
+        new CButton(
+            "+",
+            UISettings::fontSize() / 2
+        );
 
     /*
-     * The G button is special:
-     *
-     * Normally CButton only draws when OpenButton is true.
-     * setAVisible(true) allows this particular button to
-     * be shown even while the extra button panel is closed.
+     * EXISTING PASSENGER BUTTON
+     */
+    m_bG =
+        new CButton(
+            "G",
+            UISettings::fontSize() / 2
+        );
+
+    /*
+     * Load the EXISTING gtexture from the SAMP
+     * texture database.
+     */
+    RwTexture* passengerTexture =
+        (RwTexture*)CUtil::LoadTextureFromDB(
+            "samp",
+            "gtexture"
+        );
+
+    m_bG->setTexture(passengerTexture);
+
+    /*
+     * Hide "G" text and use gtexture instead.
+     */
+    m_bG->setTextureMode(true);
+
+    /*
+     * Allow this button to be rendered while
+     * the expandable button panel is closed.
      */
     m_bG->setAVisible(true);
 
-    // Hidden until player is near a vehicle.
+    /*
+     * Initially hidden.
+     * game.cpp will update this every frame.
+     */
     m_bG->setVisible(false);
+
+
+    //================ Callbacks =================//
 
     m_bSV->setCallback([]()
     {
@@ -96,6 +143,7 @@ ButtonPanel::ButtonPanel()
         lp->ProcessDriveByExitHead();
     });
 
+
     m_bTab->setCallback([]()
     {
         if (Tab == 0)
@@ -112,21 +160,26 @@ ButtonPanel::ButtonPanel()
         }
     });
 
+
     m_bOpen->setCallback([]()
     {
         OpenButton = true;
     });
+
 
     m_bClose->setCallback([]()
     {
         OpenButton = false;
     });
 
+
     m_bAlt->setCallback([this]()
     {
         if (m_bAlt->visible())
-            LocalPlayerKeys.bKeys[ePadKeys::KEY_WALK] = true;
+            LocalPlayerKeys
+                .bKeys[ePadKeys::KEY_WALK] = true;
     });
+
 
     m_bEsc->setCallback([m_bEsc]()
     {
@@ -137,46 +190,70 @@ ButtonPanel::ButtonPanel()
 
             if (pTextDrawPool)
             {
-                pTextDrawPool->SetSelectState(false, 0);
+                pTextDrawPool->SetSelectState(
+                    false,
+                    0
+                );
             }
         }
     });
 
+
     m_bH->setCallback([this]()
     {
         if (m_bH->visible())
-            LocalPlayerKeys.bKeys[ePadKeys::KEY_CTRL_BACK] = true;
+        {
+            LocalPlayerKeys
+                .bKeys[ePadKeys::KEY_CTRL_BACK] = true;
+        }
     });
+
 
     m_bY->setCallback([m_bY]()
     {
         if (m_bY->visible())
-            LocalPlayerKeys.bKeys[ePadKeys::KEY_YES] = true;
+        {
+            LocalPlayerKeys
+                .bKeys[ePadKeys::KEY_YES] = true;
+        }
     });
+
 
     m_bN->setCallback([m_bN]()
     {
         if (m_bN->visible())
-            LocalPlayerKeys.bKeys[ePadKeys::KEY_NO] = true;
+        {
+            LocalPlayerKeys
+                .bKeys[ePadKeys::KEY_NO] = true;
+        }
     });
+
 
     m_bF->setCallback([m_bF]()
     {
         if (m_bF->visible())
-            LocalPlayerKeys.bKeys[ePadKeys::KEY_SECONDARY_ATTACK] = true;
+        {
+            LocalPlayerKeys
+                .bKeys[ePadKeys::KEY_SECONDARY_ATTACK] = true;
+        }
     });
+
 
     m_bP->setCallback([m_bP]()
     {
         if (m_bP->visible())
-            LocalPlayerKeys.bKeys[ePadKeys::KEY_SUBMISSION] = true;
+        {
+            LocalPlayerKeys
+                .bKeys[ePadKeys::KEY_SUBMISSION] = true;
+        }
     });
 
+
     /*
-     * EXISTING PASSENGER LOGIC
+     * EXISTING PASSENGER LOGIC.
      *
-     * G button only requests passenger entry.
-     * The actual entry is handled by CLocalPlayer.
+     * We are NOT creating another passenger
+     * system here.
      */
     m_bG->setCallback([this]()
     {
@@ -186,7 +263,6 @@ ButtonPanel::ButtonPanel()
         }
     });
 
-    //m_bFOOD->setCallback(...);
 
     m_bGPS->setCallback([]()
     {
@@ -194,21 +270,32 @@ ButtonPanel::ButtonPanel()
             pNetGame->SendChatCommand("/gps");
     });
 
+
     m_bD->setCallback([]()
     {
-        LocalPlayerKeys.bKeys[ePadKeys::KEY_SUBMISSION] = true;
+        LocalPlayerKeys
+            .bKeys[ePadKeys::KEY_SUBMISSION] = true;
     });
+
 
     m_bUSE->setCallback([]()
     {
-        LocalPlayerKeys.bKeys[ePadKeys::KEY_ANALOG_LEFT] = true;
+        LocalPlayerKeys
+            .bKeys[ePadKeys::KEY_ANALOG_LEFT] = true;
     });
+
 
     m_b2->setCallback([m_b2]()
     {
         if (m_b2->visible())
-            LocalPlayerKeys.bKeys[ePadKeys::KEY_SUBMISSION] = true;
+        {
+            LocalPlayerKeys
+                .bKeys[ePadKeys::KEY_SUBMISSION] = true;
+        }
     });
+
+
+    //================ Children =================//
 
     this->addChild(m_bClose);
     this->addChild(m_bTab);
@@ -217,39 +304,28 @@ ButtonPanel::ButtonPanel()
     this->addChild(m_bSV);
     this->addChild(m_bH);
     this->addChild(m_bF);
-
-    //if (Server == 10)
-    //    this->addChild(m_bP);
-
     this->addChild(m_bY);
     this->addChild(m_bN);
 
-    //if (Server == 24)
-    //    this->addChild(m_bD);
-
-    //if (Server == 24)
-    //    this->addChild(m_bUSE);
-
-    // EXISTING PASSENGER BUTTON
+    /*
+     * Existing passenger button.
+     */
     this->addChild(m_bG);
-
-    //this->addChild(m_bFOOD);
-
-    //if (Server == 21)
-    //    this->addChild(m_bGPS);
 
     this->addChild(m_b2);
     this->addChild(m_bOpen);
 }
 
+
+/*
+ * Normal layout + passenger button position.
+ */
 void ButtonPanel::performLayout()
 {
     Layout::performLayout();
 
     if (m_bAlt)
-    {
         m_bAlt->setVisible(true);
-    }
 
     if (m_bOpen && m_bTab)
     {
@@ -270,16 +346,42 @@ void ButtonPanel::performLayout()
             )
         );
     }
+
+    /*
+     * Passenger button size.
+     *
+     * We set this AFTER Layout::performLayout()
+     * so the hidden "G" label cannot determine
+     * the button size.
+     */
+    if (m_bG)
+    {
+        m_bG->setFixedSize(
+            ImVec2(105.0f, 105.0f)
+        );
+
+        /*
+         * Approximate logical 1920x1080 position:
+         *
+         * Existing GTA drive button is on the
+         * lower-right side.
+         *
+         * Put passenger button immediately
+         * to its left.
+         */
+        m_bG->setPosition(
+            ImVec2(1690.0f, 430.0f)
+        );
+    }
 }
 
+
 /*
- * Show the EXISTING G button only when:
+ * Existing G button:
  *
- * 1. Player is on foot.
- * 2. A valid streamed vehicle is nearby.
- * 3. Distance is <= 8 meters.
- *
- * This does NOT create a new button.
+ * Vehicle nearby  -> visible
+ * Vehicle far     -> hidden
+ * Already inside  -> hidden
  */
 void ButtonPanel::updateVehiclePassengerButton()
 {
@@ -300,6 +402,9 @@ void ButtonPanel::updateVehiclePassengerButton()
                 CPlayerPed* playerPed =
                     localPlayer->GetPlayerPed();
 
+                /*
+                 * Only show on foot.
+                 */
                 if (playerPed &&
                     !playerPed->IsInVehicle())
                 {
@@ -315,7 +420,9 @@ void ButtonPanel::updateVehiclePassengerButton()
                         if (vehicleId != INVALID_VEHICLE_ID)
                         {
                             CVehicle* vehicle =
-                                vehiclePool->GetAt(vehicleId);
+                                vehiclePool->GetAt(
+                                    vehicleId
+                                );
 
                             if (vehicle &&
                                 vehicle->m_pVehicle)
