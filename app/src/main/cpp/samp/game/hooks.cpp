@@ -2116,15 +2116,38 @@ bool CGame__InitialiseRenderWare_hook() {
 }
 void InstallUrezHooks()
 {
+    // libGame.so loads the "player" and "menu" databases as PVR
+    // ("texdb/%s/%s.pvr.tmb" / "texdb/%s/%s.pvr"). This hook used
+    // to rewrite pvr -> dxt unconditionally. With an ETC/ETC2
+    // cache that makes the game treat ETC2 texture data as DXT,
+    // which crashes in glTexImage2D (RQ_Command_rqTextureMip)
+    // when the first menu/player texture is uploaded.
+    // Pick the format the cache actually ships instead; the
+    // NvFOpen fallback then maps .etc -> .etc2 when needed.
+    const char *fmt = nullptr;
+    if (access("/storage/emulated/0/GTA/texdb/menu/menu.etc2.tmb", F_OK) == 0 ||
+        access("/storage/emulated/0/GTA/texdb/menu/menu.etc.tmb", F_OK) == 0 ||
+        access("/storage/emulated/0/GTA/texdb/player/player.etc2.tmb", F_OK) == 0 ||
+        access("/storage/emulated/0/GTA/texdb/player/player.etc.tmb", F_OK) == 0)
+        fmt = "etc";
+    else if (access("/storage/emulated/0/GTA/texdb/menu/menu.dxt.tmb", F_OK) == 0 ||
+             access("/storage/emulated/0/GTA/texdb/player/player.dxt.tmb", F_OK) == 0)
+        fmt = "dxt";
+
+    if (!fmt)
+        return; // PVR cache: leave the strings alone.
+
+    Log("player/menu texture format: pvr -> %s", fmt);
+
     CHook::UnFuck(g_libGTASA + 0x24E4C4);
-    *(char*)(g_libGTASA + 0x24E4C4 + 12) = 'd';
-    *(char*)(g_libGTASA + 0x24E4C4 + 13) = 'x';
-    *(char*)(g_libGTASA + 0x24E4C4 + 14) = 't';
+    *(char*)(g_libGTASA + 0x24E4C4 + 12) = fmt[0];
+    *(char*)(g_libGTASA + 0x24E4C4 + 13) = fmt[1];
+    *(char*)(g_libGTASA + 0x24E4C4 + 14) = fmt[2];
 
     CHook::UnFuck(g_libGTASA + 0x246D17);
-    *(char*)(g_libGTASA + 0x246D17 + 12) = 'd';
-    *(char*)(g_libGTASA + 0x246D17+ 13) = 'x';
-    *(char*)(g_libGTASA + 0x246D17 + 14) = 't';
+    *(char*)(g_libGTASA + 0x246D17 + 12) = fmt[0];
+    *(char*)(g_libGTASA + 0x246D17 + 13) = fmt[1];
+    *(char*)(g_libGTASA + 0x246D17 + 14) = fmt[2];
 }
 void InstallSpecialHooks()
 {
