@@ -2380,10 +2380,20 @@ static void CShadows_RenderStaticShadows_hook(bool bRenderDetailed)
     (void)bRenderDetailed;
 }
 
+// Full shadow disable for testing: stored shadows are the
+// ped/vehicle blob and realtime shadows. Skipping both render
+// passes removes every dynamic shadow from the scene.
+static void CShadows_RenderStoredShadows_hook(bool bRenderDetailed)
+{
+    (void)bRenderDetailed;
+}
+
 void InstallHooks()
 {
     CHook::Redirect("_ZN8CShadows19RenderStaticShadowsEb",
                     &CShadows_RenderStaticShadows_hook);
+    CHook::Redirect("_ZN8CShadows19RenderStoredShadowsEb",
+                    &CShadows_RenderStoredShadows_hook);
     CHook::InlineHook("_Z13Render2dStuffv", &Render2dStuff_hook, &Render2dStuff);
     //CHook::InlineHook("_Z13RenderEffectsv", &RenderEffects_hook, &RenderEffects);
     CHook::InlineHook("_Z14AND_TouchEventiiii", &AND_TouchEvent_hook, &AND_TouchEvent);
