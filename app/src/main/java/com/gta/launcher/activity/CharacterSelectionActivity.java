@@ -23,6 +23,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.FieldValue;
 
+import java.io.File;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -458,8 +459,39 @@ public class CharacterSelectionActivity extends AppCompatActivity {
       );
     }
 
+    // libGame.so crashes with SIGSEGV in
+    // TextureDatabaseRuntime::SortEntries() when the texture
+    // cache is missing (it dereferences the failed load), so
+    // check before launching the game and tell the user what
+    // is missing instead of crashing on connect.
+    private boolean isGameCachePresent() {
+        String[] formats = {"etc", "dxt", "pvr"};
+        for (String fmt : formats) {
+            File tmb = new File(
+                    "/storage/emulated/0/GTA/texdb/mobile/mobile."
+                            + fmt + ".tmb");
+            if (tmb.isFile() && tmb.length() > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void connectWithCharacter(
             String nickname) {
+
+        if (!isGameCachePresent()) {
+            Toast.makeText(
+                    this,
+                    "Game cache missing: extract it to "
+                            + "/storage/emulated/0/GTA/ so that "
+                            + "GTA/texdb/mobile/mobile.etc.tmb "
+                            + "(or .dxt.tmb) exists. "
+                            + "Check there is no GTA/GTA double folder.",
+                    Toast.LENGTH_LONG
+            ).show();
+            return;
+        }
 
         if (!SampSettings.setNickname(
                 nickname

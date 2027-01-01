@@ -1551,6 +1551,45 @@ stFile* NvFOpen(const char *r1)
 
     FILE *f  = fopen(path, "rb");
 
+    if (!f)
+    {
+        // Texture-database fallback.
+        //
+        // libGame.so picks the texture format from the GPU
+        // (etc / pvr / dxt) and then blindly dereferences the
+        // result in TextureDatabaseRuntime::SortEntries(), so a
+        // missing "<name>.etc.tmb" is a SIGSEGV, not an error.
+        // InstallUrezHooks() only rewrites the pvr strings to
+        // dxt, so on an ETC device a DXT-only cache still asks
+        // for mobile.etc.tmb / mobile.etc.dat and crashes.
+        //
+        // If the requested format is not in the cache, try the
+        // other formats that are actually present instead.
+        static const char *kFormats[] = { "dxt", "etc", "pvr" };
+        for (const char *from : kFormats)
+        {
+            char needle[8];
+            snprintf(needle, sizeof(needle), ".%s.", from);
+            char *pos = strstr(path, needle);
+            if (!pos) continue;
+
+            for (const char *to : kFormats)
+            {
+                if (strcmp(from, to) == 0) continue;
+                char alt[255]{};
+                snprintf(alt, sizeof(alt), "%s", path);
+                memcpy(alt + (pos - path) + 1, to, 3);
+                f = fopen(alt, "rb");
+                if (f)
+                {
+                    Log("NVFOpen hook | %s not found, using %s instead", path, alt);
+                    break;
+                }
+            }
+            break;
+        }
+    }
+
     if(f)
     {
         st->isFileExist = true;
@@ -2037,6 +2076,31 @@ void InitGui();
 bool (*CGame__InitialiseRenderWare)();
 bool CGame__InitialiseRenderWare_hook() {
     Log("Loading SAMP texture database..");
+
+    // Say clearly in logcat which cache is present. If none of
+    // these exist the cache was not extracted to
+    // /storage/emulated/0/GTA/ (check for a doubled GTA/GTA/
+    // folder) and libGame.so will crash in SortEntries().
+    {
+        static const char *kFormats[] = { "etc", "dxt", "pvr" };
+        bool found = false;
+        for (const char *fmt : kFormats)
+        {
+            char check[255]{};
+            snprintf(check, sizeof(check),
+                     "/storage/emulated/0/GTA/texdb/mobile/mobile.%s.tmb", fmt);
+            if (access(check, F_OK) == 0)
+            {
+                Log("Texture cache found: %s", check);
+                found = true;
+            }
+        }
+        if (!found)
+            Log("ERROR: no texdb/mobile/mobile.<etc|dxt|pvr>.tmb under "
+                "/storage/emulated/0/GTA/ - game cache missing or "
+                "extracted to the wrong folder");
+    }
+
     CGame__InitialiseRenderWare();
 
     TextureDatabaseRuntime::Load("samp", false, TextureDatabaseFormat::DF_Default);
