@@ -18,12 +18,19 @@ public:
 
     static void injectHooks();
 
-    static constexpr int32_t NUM_PED_MODEL_INFOS = 315;
+    // 315 was the stock limit; caches with custom skins
+    // (e.g. SRP: 328 peds, IDs up to 6628) overflowed the
+    // store and corrupted memory. Store is count-based,
+    // model IDs themselves live in ms_modelInfoPtrs[20000].
+    static constexpr int32_t NUM_PED_MODEL_INFOS = 1024;
     static inline CStore<CPedModelInfo, NUM_PED_MODEL_INFOS> ms_pedModelInfoStore;
 
     static inline CStore<CAtomicModelInfo, 20000> ms_atomicModelInfoStore;
 
-    static constexpr int32 NUM_VEHICLE_MODEL_INFOS = 270;
+    // 270 was the stock limit; caches with custom cars
+    // (e.g. SRP: 372 vehicles, IDs up to 14050) overflowed
+    // the store and corrupted memory.
+    static constexpr int32 NUM_VEHICLE_MODEL_INFOS = 1024;
     static inline CStore<CVehicleModelInfo, NUM_VEHICLE_MODEL_INFOS> ms_vehicleModelInfoStore;
 
     static CPedModelInfo *AddPedModel(int index);
