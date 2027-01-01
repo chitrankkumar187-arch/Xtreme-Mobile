@@ -294,6 +294,14 @@ void InitGui()
 	Plugin::OnSampLoad();
 
     std::string font_path = string_format("%sSAMP/fonts/%s", g_pszStorage, FONT_NAME);
+    if (access(font_path.c_str(), F_OK) != 0)
+    {
+        // Some caches ship fonts at GTA/fonts/ instead of
+        // GTA/SAMP/fonts/ - use that copy when present.
+        std::string alt_path = string_format("%sfonts/%s", g_pszStorage, FONT_NAME);
+        if (access(alt_path.c_str(), F_OK) == 0)
+            font_path = alt_path;
+    }
     pUI = new UI(ImVec2(RsGlobal->maximumWidth, RsGlobal->maximumHeight), font_path.c_str());
 	pUI->initialize();
     pUI->performLayout();
