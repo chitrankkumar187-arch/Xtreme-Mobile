@@ -465,7 +465,7 @@ public class CharacterSelectionActivity extends AppCompatActivity {
     // check before launching the game and tell the user what
     // is missing instead of crashing on connect.
     private boolean isGameCachePresent() {
-        String[] formats = {"etc", "dxt", "pvr"};
+        String[] formats = {"etc2", "etc", "dxt", "pvr"};
         for (String fmt : formats) {
             File tmb = new File(
                     "/storage/emulated/0/GTA/texdb/mobile/mobile."

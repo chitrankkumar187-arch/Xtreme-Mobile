@@ -1565,10 +1565,15 @@ stFile* NvFOpen(const char *r1)
         //
         // If the requested format is not in the cache, try the
         // other formats that are actually present instead.
-        static const char *kFormats[] = { "dxt", "etc", "pvr" };
+        // Newer caches ship ETC2 files (mobile.etc2.tmb/.dat)
+        // while libGame.so only ever asks for .etc. - it has no
+        // "etc2" string at all - so include etc2 here. That
+        // name mismatch alone caused the SortEntries crash
+        // with a complete cache sitting in GTA/texdb/mobile/.
+        static const char *kFormats[] = { "etc2", "dxt", "etc", "pvr" };
         for (const char *from : kFormats)
         {
-            char needle[8];
+            char needle[16];
             snprintf(needle, sizeof(needle), ".%s.", from);
             char *pos = strstr(path, needle);
             if (!pos) continue;
@@ -1576,9 +1581,10 @@ stFile* NvFOpen(const char *r1)
             for (const char *to : kFormats)
             {
                 if (strcmp(from, to) == 0) continue;
-                char alt[255]{};
-                snprintf(alt, sizeof(alt), "%s", path);
-                memcpy(alt + (pos - path) + 1, to, 3);
+                char alt[512]{};
+                snprintf(alt, sizeof(alt), "%.*s%s%s",
+                         (int)(pos - path) + 1, path, to,
+                         pos + 1 + strlen(from));
                 f = fopen(alt, "rb");
                 if (f)
                 {
@@ -2082,7 +2088,7 @@ bool CGame__InitialiseRenderWare_hook() {
     // /storage/emulated/0/GTA/ (check for a doubled GTA/GTA/
     // folder) and libGame.so will crash in SortEntries().
     {
-        static const char *kFormats[] = { "etc", "dxt", "pvr" };
+        static const char *kFormats[] = { "etc2", "etc", "dxt", "pvr" };
         bool found = false;
         for (const char *fmt : kFormats)
         {
@@ -2096,7 +2102,7 @@ bool CGame__InitialiseRenderWare_hook() {
             }
         }
         if (!found)
-            Log("ERROR: no texdb/mobile/mobile.<etc|dxt|pvr>.tmb under "
+            Log("ERROR: no texdb/mobile/mobile.<etc2|etc|dxt|pvr>.tmb under "
                 "/storage/emulated/0/GTA/ - game cache missing or "
                 "extracted to the wrong folder");
     }
