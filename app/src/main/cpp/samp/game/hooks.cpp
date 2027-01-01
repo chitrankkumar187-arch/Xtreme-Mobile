@@ -2371,8 +2371,19 @@ void InstallMiscHooks()
 #include <EGL/egl.h>
 #include <GLES2/gl2.h>   // If using OpenGL ES 2.0 or 3.0
 
+// Static (building/tree) shadow polygons z-fight with the road
+// surface on the CRMP map, which shows up as large dark patches
+// jittering on the ground. Skip rendering them; ped/vehicle
+// blob shadows (RenderStoredShadows) are unaffected.
+static void CShadows_RenderStaticShadows_hook(bool bRenderDetailed)
+{
+    (void)bRenderDetailed;
+}
+
 void InstallHooks()
 {
+    CHook::Redirect("_ZN8CShadows19RenderStaticShadowsEb",
+                    &CShadows_RenderStaticShadows_hook);
     CHook::InlineHook("_Z13Render2dStuffv", &Render2dStuff_hook, &Render2dStuff);
     //CHook::InlineHook("_Z13RenderEffectsv", &RenderEffects_hook, &RenderEffects);
     CHook::InlineHook("_Z14AND_TouchEventiiii", &AND_TouchEvent_hook, &AND_TouchEvent);

@@ -18,6 +18,7 @@ public:
 
 private:
     CButton* m_bG;
+    CButton* m_bEngine;
 
     Button* m_bY;
     Button* m_bN;

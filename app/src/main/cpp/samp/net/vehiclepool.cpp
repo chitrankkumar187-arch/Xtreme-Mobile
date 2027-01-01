@@ -224,10 +224,11 @@ void CVehiclePool::Process()
 							int lightState = pVehicle->GetLightState();
 
 							// -1 means the server has not sent the state yet.
-							// Keep both OFF until an explicit state arrives.
+							// Default the engine ON (the ENGINE button can
+							// turn it off); lights stay OFF.
     
 							pVehicle->ApplyEngineState(
-								engineState == -1 ? 0 : engineState
+								engineState == -1 ? 1 : engineState
 								);
 							pVehicle->ApplyLightState(
 								lightState == -1 ? 0 : lightState
@@ -235,7 +236,7 @@ void CVehiclePool::Process()
 						} else {
                             if (pVehicle->GetEngineState() == -1)
                             {
-								pVehicle->ApplyEngineState(0);
+								pVehicle->ApplyEngineState(1);
 							}
 							else
 							{

@@ -116,6 +116,48 @@ ButtonPanel::ButtonPanel()
     m_bG->setVisible(false);
 
     //==================================================
+    // Engine start/stop button (shown while driving)
+    //==================================================
+
+    m_bEngine =
+        new CButton(
+            "ENGINE",
+            UISettings::fontSize() / 2
+        );
+
+    m_bEngine->setAVisible(true);
+    m_bEngine->setVisible(false);
+
+    m_bEngine->setCallback([this]()
+    {
+        if (!m_bEngine->visible() || !pNetGame)
+            return;
+
+        CPlayerPool* pool = pNetGame->GetPlayerPool();
+        if (!pool)
+            return;
+
+        CLocalPlayer* lp = pool->GetLocalPlayer();
+        if (!lp)
+            return;
+
+        CPlayerPed* ped = lp->GetPlayerPed();
+        if (!ped || !ped->IsInVehicle())
+            return;
+
+        CVehicle* vehicle = ped->GetCurrentVehicle();
+        if (!vehicle)
+            return;
+
+        // Toggle. VehiclePool reapplies GetEngineState() every
+        // tick, so this sticks until the server sends its own
+        // SetVehicleParamsEx state.
+        vehicle->ApplyEngineState(
+            vehicle->GetEngineState() == 1 ? 0 : 1
+        );
+    });
+
+    //==================================================
     // Existing other buttons
     //==================================================
 
@@ -364,6 +406,8 @@ ButtonPanel::ButtonPanel()
     // Existing passenger button
     this->addChild(m_bG);
 
+    this->addChild(m_bEngine);
+
     //this->addChild(m_bFOOD);
 
     //if (Server == 21)
@@ -421,6 +465,17 @@ void ButtonPanel::performLayout()
 
         m_bG->setPosition(
             ImVec2(1925.0f, 215.0f)
+            );
+    }
+
+    if (m_bEngine)
+    {
+        m_bEngine->setFixedSize(
+            ImVec2(150.0f, 85.0f)
+            );
+
+        m_bEngine->setPosition(
+            ImVec2(1880.0f, 340.0f)
             );
     }
 }
@@ -500,5 +555,33 @@ void ButtonPanel::updateVehiclePassengerButton()
         m_bG->setVisible(
             showPassengerButton
         );
+    }
+
+    // ENGINE button: only while the local player is driving.
+    bool showEngineButton = false;
+    if (pNetGame)
+    {
+        CPlayerPool* playerPool = pNetGame->GetPlayerPool();
+        if (playerPool)
+        {
+            CLocalPlayer* localPlayer = playerPool->GetLocalPlayer();
+            if (localPlayer)
+            {
+                CPlayerPed* playerPed = localPlayer->GetPlayerPed();
+                if (playerPed && playerPed->IsInVehicle())
+                {
+                    CVehicle* vehicle = playerPed->GetCurrentVehicle();
+                    if (vehicle && vehicle->IsDriverLocalPlayer())
+                    {
+                        showEngineButton = true;
+                    }
+                }
+            }
+        }
+    }
+
+    if (m_bEngine)
+    {
+        m_bEngine->setVisible(showEngineButton);
     }
 }
