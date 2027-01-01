@@ -57,8 +57,21 @@ bool ImGuiWrapper::initialize()
                     0
             };
 
-    ImFont* font = io.Fonts->AddFontFromFileTTF(m_fontPath.c_str(),
-                                                UISettings::fontSize(), &fontCfg, ranges);
+    // AddFontFromFileTTF aborts (SIGABRT) when the file is
+    // missing, e.g. a cache without SAMP/fonts/arial_bold.ttf.
+    // Fall back to the built-in font instead of crashing.
+    ImFont* font = nullptr;
+    if (access(m_fontPath.c_str(), F_OK) == 0)
+    {
+        font = io.Fonts->AddFontFromFileTTF(m_fontPath.c_str(),
+                                            UISettings::fontSize(), &fontCfg, ranges);
+    }
+    else
+    {
+        Log("Font not found: %s - using built-in font", m_fontPath.c_str());
+        fontCfg.SizePixels = UISettings::fontSize();
+        font = io.Fonts->AddFontDefault(&fontCfg);
+    }
 
     if (font == nullptr)
     {
