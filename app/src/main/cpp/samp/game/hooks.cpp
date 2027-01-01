@@ -1596,6 +1596,18 @@ stFile* NvFOpen(const char *r1)
         }
     }
 
+    if (!f && strstr(path, ".scv"))
+    {
+        // CTheScripts::Init opens data/script/mainv1.scv and
+        // reads it without a null check (SIGSEGV in
+        // OS_FileRead). Newer caches do not ship the .scv
+        // script-variable file. A zero stream parses as
+        // "0 entries", which is all SA-MP needs.
+        f = fopen("/dev/zero", "rb");
+        if (f)
+            Log("NVFOpen hook | %s not found, using empty .scv", path);
+    }
+
     if(f)
     {
         st->isFileExist = true;
