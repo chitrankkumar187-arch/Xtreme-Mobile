@@ -23,6 +23,18 @@ extern UI *pUI;
 extern CGame* pGame;
 bool CStreaming::TryLoadModel(int modelId) {
     Log("TryLoadModel %d", modelId);
+    // A model can be defined in an IDE while its DFF is not in
+    // any IMG (e.g. a CRMP/Black Russia cache on this client:
+    // rip*.ide models whose files only their loader knows).
+    // Requesting such a model crashes inside libGame's
+    // LoadRequestedModels, so refuse it here instead; callers
+    // already handle a failed load by skipping the object.
+    if (modelId < 0 || modelId >= 20000 ||
+        !CModelInfo::GetModelInfo(modelId) ||
+        !GetInfo(modelId).HasCdPosnAndSize()) {
+        Log("TryLoadModel: model %d has no file in cache, skipping", modelId);
+        return false;
+    }
     if(!pGame->IsModelLoaded(modelId)) {
         Log("TryLoadModel 1");
         pGame->RequestModel(modelId, 1);
