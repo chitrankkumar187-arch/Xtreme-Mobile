@@ -2149,11 +2149,93 @@ void InstallUrezHooks()
     *(char*)(g_libGTASA + 0x246D17 + 13) = fmt[1];
     *(char*)(g_libGTASA + 0x246D17 + 14) = fmt[2];
 }
+
+// ---- ETC2 texture support ----
+// This libGame.so predates ETC2 caches: TextureListing::
+// GetRQFormat() does not know GL_COMPRESSED_RGB8_ETC2 (0x9274)
+// or GL_COMPRESSED_RGBA8_ETC2_EAC (0x9278) - the formats in
+// .etc2.tmb listings - and returns 0 (uncompressed RGBA).
+// The ETC2 data is then uploaded with glTexImage2D as if it
+// were w*h*4 raw pixels, reading far past the buffer:
+// SIGSEGV in glTexImage2D / RQ_Command_rqTextureMip.
+// GetMipSize() likewise returns 0 for these formats.
+//
+// Fix: repurpose the two unused ATC RQ formats (11 = ATC_RGB,
+// 12 = ATC_RGBA_EXPLICIT_ALPHA, only used on very old Adreno)
+// as ETC2 RGB / ETC2 RGBA. Their mip-size math already matches
+// (w*h/2 and w*h bytes); only the GL internal format in
+// formatTable needs changing.
+static int (*TextureListing__GetRQFormat)(void *listing);
+static int TextureListing__GetRQFormat_hook(void *listing)
+{
+    uint16_t format = *(uint16_t *)((char *)listing + 2);
+    if (format == 0x9274) return 11; // ETC2 RGB
+    if (format == 0x9278) return 12; // ETC2 RGBA
+    return TextureListing__GetRQFormat(listing);
+}
+
+static unsigned int (*TextureListing__GetMipSize)(void *listing, unsigned int mip);
+static unsigned int TextureListing__GetMipSize_hook(void *listing, unsigned int mip)
+{
+    uint16_t format = *(uint16_t *)((char *)listing + 2);
+    if (format == 0x9274 || format == 0x9278)
+    {
+        unsigned int w = *(uint16_t *)((char *)listing + 4) >> mip;
+        unsigned int h = (*(uint16_t *)((char *)listing + 6) & 0x7fff) >> mip;
+        if (w < 4) w = 4;
+        if (h < 4) h = 4;
+        return (format == 0x9274) ? (w * h) / 2 : (w * h);
+    }
+    return TextureListing__GetMipSize(listing, mip);
+}
+
+static unsigned int (*TextureListing__GetRLESegSize)(void *listing);
+static unsigned int TextureListing__GetRLESegSize_hook(void *listing)
+{
+    uint16_t format = *(uint16_t *)((char *)listing + 2);
+    if (format == 0x9274) return 8;
+    if (format == 0x9278) return 16;
+    return TextureListing__GetRLESegSize(listing);
+}
+
+void InstallETC2Hooks()
+{
+    // formatTable in libGame.so: 16-byte entries, GL internal
+    // format at +0xc. Entry 11 = ATC_RGB (0x8c92),
+    // entry 12 = ATC_RGBA_EXPLICIT_ALPHA (0x87ee).
+    uintptr_t table = g_libGTASA + 0x88e7a0;
+    uint32_t *atcRgb = (uint32_t *)(table + 11 * 16 + 12);
+    uint32_t *atcRgba = (uint32_t *)(table + 12 * 16 + 12);
+    if (*atcRgb == 0x8c92 && *atcRgba == 0x87ee)
+    {
+        CHook::UnFuck(table + 11 * 16);
+        *atcRgb = 0x9274;  // GL_COMPRESSED_RGB8_ETC2
+        *atcRgba = 0x9278; // GL_COMPRESSED_RGBA8_ETC2_EAC
+        Log("ETC2 texture formats enabled (ATC slots repurposed)");
+    }
+    else
+    {
+        Log("ETC2: formatTable mismatch (%x %x), not patching",
+            *atcRgb, *atcRgba);
+        return;
+    }
+
+    CHook::InlineHook("_ZNK14TextureListing11GetRQFormatEv",
+                      &TextureListing__GetRQFormat_hook,
+                      &TextureListing__GetRQFormat);
+    CHook::InlineHook("_ZNK14TextureListing10GetMipSizeEj",
+                      &TextureListing__GetMipSize_hook,
+                      &TextureListing__GetMipSize);
+    CHook::InlineHook("_ZNK14TextureListing13GetRLESegSizeEv",
+                      &TextureListing__GetRLESegSize_hook,
+                      &TextureListing__GetRLESegSize);
+}
 void InstallSpecialHooks()
 {
     InjectHooks();
 
    InstallUrezHooks();
+   InstallETC2Hooks();
 
     CHook::InlineHook("_ZN5CGame20InitialiseRenderWareEv", &CGame__InitialiseRenderWare_hook, &CGame__InitialiseRenderWare);
     CHook::InstallPLT(g_libGTASA + 0x83DE90, &StartGameScreen__OnNewGameCheck_hook, &StartGameScreen__OnNewGameCheck);
