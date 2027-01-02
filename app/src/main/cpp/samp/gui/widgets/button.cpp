@@ -129,7 +129,7 @@ void CButton::draw(ImGuiRenderer* renderer)
      * Texture mode:
      * draw the icon instead of the "G" text.
      */
-    if (m_textureMode && m_texture)
+    if (m_textureMode && m_texture && m_texture->raster)
     {
         renderer->drawImage(
             absolutePosition(),
