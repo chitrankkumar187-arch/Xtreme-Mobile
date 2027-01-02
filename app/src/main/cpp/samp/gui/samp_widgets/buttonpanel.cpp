@@ -727,7 +727,7 @@ void ButtonPanel::updateVehiclePassengerButton()
     }
     if (m_speedo)
     {
-        m_speedo->setVisible(showEngineButton);
+        m_speedo->setVisible(false); // speed drawn manually in draw()
         if (showEngineButton && pNetGame)
         {
             CPlayerPool* playerPool = pNetGame->GetPlayerPool();
