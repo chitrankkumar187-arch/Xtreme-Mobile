@@ -81,52 +81,51 @@ void Dialog::setButton2Caption(const std::string& caption)
 
 void Dialog::performLayout()
 {
-	/* ��������� ������ �������� */
-	m_content->setMinSize(ImVec2(
-		this->minSize().x - (UISettings::padding() + UISettings::padding()),
-		this->minSize().y - (UISettings::dialogTitleHeight() + UISettings::dialogButtonPanelSize().y)
-	));
-	m_content->setMaxSize(ImVec2(
-		this->maxSize().x - (UISettings::padding() + UISettings::padding()),
-		this->maxSize().y - (UISettings::dialogTitleHeight() + UISettings::dialogButtonPanelSize().y + UISettings::padding() + UISettings::padding())
-	));
+	/* BharatVerse full-screen dialog: cover the whole display */
+	ImVec2 screen = parent() ? parent()->size() : maxSize();
+	float titleHeight = UISettings::dialogTitleHeight();
+	ImVec2 buttonPanelSize = UISettings::dialogButtonPanelSize();
+	float padding = UISettings::padding();
+
+	/* content column: wide, but not edge to edge on large screens */
+	float columnWidth = screen.x * 0.88f;
+	float maxColumnWidth = 560.0f * (screen.y / 480.0f);
+	if (columnWidth > maxColumnWidth) columnWidth = maxColumnWidth;
+	float contentMaxHeight = screen.y - titleHeight - buttonPanelSize.y - padding * 4.0f;
+
+	m_content->setMinSize(ImVec2(columnWidth, 0.0f));
+	m_content->setMaxSize(ImVec2(columnWidth, contentMaxHeight));
 	m_content->performLayout();
 
-	/* ������������ ������� ������� */
-	ImVec2 dialog_size = ImVec2(
-		m_content->width() + (UISettings::padding() + UISettings::padding()),
-		UISettings::dialogTitleHeight() + m_content->height() + UISettings::dialogButtonPanelSize().y + UISettings::padding() + UISettings::padding()
-	);
+	this->setSize(screen);
+	this->setPosition(ImVec2(0.0f, 0.0f));
 
-	this->setSize(dialog_size);
-
-	/* ��������� ��������� */
-	m_title->setSize(ImVec2(dialog_size.x, UISettings::dialogTitleHeight()));
+	m_title->setSize(ImVec2(screen.x, titleHeight));
 	m_title->performLayout();
-
-	/* ��������� ������ ������ */
-	m_buttonPanel->setFixedSize(UISettings::dialogButtonPanelSize());
-	m_buttonPanel->performLayout();
-
-	/* ��������� ��� �������� */
 	m_title->setPosition(ImVec2(0.0f, 0.0f));
-	m_content->setPosition(ImVec2(
-		UISettings::padding(),
-		m_title->position().y + m_title->height() + UISettings::padding()));
-	m_buttonPanel->setPosition(ImVec2(
-		(dialog_size.x - m_buttonPanel->width()) / 2,
-		(dialog_size.y - m_buttonPanel->height())));
 
-	/* ������������� ������ �� ������ */
-	this->setPosition(ImVec2(
-		(parent()->width() - width()) / 2,
-		(parent()->height() - height()) / 2));
+	float contentY = titleHeight + padding * 2.0f;
+	float freeHeight = contentMaxHeight - m_content->height();
+	if (freeHeight > 0.0f) contentY += freeHeight / 2.0f;
+	m_content->setPosition(ImVec2((screen.x - m_content->width()) / 2.0f, contentY));
+
+	m_buttonPanel->setFixedSize(buttonPanelSize);
+	m_buttonPanel->performLayout();
+	m_buttonPanel->setPosition(ImVec2(
+		(screen.x - m_buttonPanel->width()) / 2.0f,
+		screen.y - m_buttonPanel->height() - padding));
 }
 
 void Dialog::draw(ImGuiRenderer* renderer)
 {
 	renderer->drawRect(absolutePosition(), absolutePosition() + size(), UISettings::dialogBackgroundColor(), true);
 	Widget::draw(renderer);
+	/* gold accent line under the title */
+	float lineY = absolutePosition().y + m_title->height();
+	float lineThickness = 3.0f * (size().y / 480.0f);
+	renderer->drawRect(ImVec2(absolutePosition().x, lineY),
+		ImVec2(absolutePosition().x + size().x, lineY + lineThickness),
+		ImColor(0xFF, 0xD5, 0x4A), true);
 }
 
 void Dialog::touchEvent(const ImVec2& pos, TouchType type)
@@ -143,7 +142,7 @@ void Dialog::touchEvent(const ImVec2& pos, TouchType type)
 /* DialogTitle */
 DialogTitle::DialogTitle()
 {
-	m_label = new Label("Title", ImColor(1.0f, 1.0f, 1.0f), false, UISettings::fontSize() / 2);
+	m_label = new Label("Title", ImColor(0xFF, 0xD5, 0x4A), false, UISettings::fontSize() / 1.5f);
 	this->addChild(m_label);
 }
 
@@ -155,7 +154,7 @@ void DialogTitle::setTitle(const std::string& caption)
 void DialogTitle::performLayout()
 {
 	m_label->performLayout();
-	m_label->setPosition(ImVec2(UISettings::padding(), (height() - m_label->height()) / 2));
+	m_label->setPosition(ImVec2((width() - m_label->width()) / 2.0f, (height() - m_label->height()) / 2.0f));
 }
 
 void DialogTitle::draw(ImGuiRenderer* renderer)
@@ -183,19 +182,36 @@ void DialogButtonPanel::setButton1Caption(const std::string& caption)
 void DialogButtonPanel::setButton2Caption(const std::string& caption)
 {
 	m_button2->setCaption(caption);
+	m_button2->setVisible(!caption.empty());
 }
 
 void DialogButtonPanel::performLayout()
 {
-	Layout::performLayout();
+	/* center the visible buttons in the panel */
+	m_button1->performLayout();
+	float totalWidth = m_button1->width();
+	if (m_button2->visible())
+	{
+		m_button2->performLayout();
+		totalWidth += UISettings::padding() + m_button2->width();
+	}
+	float x = (width() - totalWidth) / 2.0f;
+	m_button1->setPosition(ImVec2(x, (height() - m_button1->height()) / 2.0f));
+	if (m_button2->visible())
+	{
+		m_button2->setPosition(ImVec2(x + m_button1->width() + UISettings::padding(),
+			(height() - m_button2->height()) / 2.0f));
+	}
 }
 
 /* DialogButtonPanel::DialogButton1 */
 
 DialogButtonPanel::DialogButton1::DialogButton1()
-	: Button("", UISettings::fontSize() / 2)
+	: Button("", UISettings::fontSize() / 1.8f)
 {
-
+	setColor(ImColor(0xFF, 0xD5, 0x4A));
+	setColorFocused(ImColor(0xFF, 0xC1, 0x07));
+	setCaptionColor(ImColor(20, 20, 20));
 }
 
 void DialogButtonPanel::DialogButton1::touchPopEvent()
@@ -212,9 +228,10 @@ void DialogButtonPanel::DialogButton1::touchPopEvent()
 /* DialogButtonPanel::DialogButton2 */
 
 DialogButtonPanel::DialogButton2::DialogButton2()
-	: Button("", UISettings::fontSize() / 2)
+	: Button("", UISettings::fontSize() / 1.8f)
 {
-
+	setColor(ImColor(1.0f, 1.0f, 1.0f, 0.12f));
+	setColorFocused(ImColor(1.0f, 1.0f, 1.0f, 0.25f));
 }
 
 void DialogButtonPanel::DialogButton2::touchPopEvent()

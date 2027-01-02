@@ -36,7 +36,10 @@ void ListWidget::assemble(const std::string& data)
 		std::string s_item;
 		while (std::getline(ss_row, s_item, '\t'))
 		{
-			Label* label = new Label(s_item, ImColor(1.0f, 1.0f, 1.0f), false, UISettings::fontSize() / 2);
+			bool locked = s_item.find("[Locked]") != std::string::npos;
+			Label* label = new Label(s_item,
+				locked ? ImColor(0.55f, 0.55f, 0.55f) : ImColor(1.0f, 1.0f, 1.0f),
+				false, UISettings::fontSize() / 1.9f);
 			label->performLayout();
 			vRowItems.push_back(label);
 		}
@@ -97,7 +100,24 @@ void ListWidget::ItemWidget::performLayout()
 
 void ListWidget::ItemWidget::draw(ImGuiRenderer* renderer)
 {
-	if (this->selected()) renderer->drawRect(absolutePosition(), absolutePosition() + size(), ImColor(0xF5, 0x91, 0x32)/*ImColor(0.7f, 0.1f, 0.1f)*/, true);
+	/* card-style row: gold when selected, subtle white otherwise */
+	float inset = 4.0f * (height() / 50.0f);
+	ImVec2 a = absolutePosition() + ImVec2(0.0f, inset);
+	ImVec2 b = absolutePosition() + size() - ImVec2(0.0f, inset);
+	if (this->selected())
+	{
+		renderer->drawRect(a, b, ImColor(0xFF, 0xD5, 0x4A), true, 12.0f);
+		for (auto& item : m_itemsData) item.label->setColor(ImColor(20, 20, 20));
+	}
+	else
+	{
+		renderer->drawRect(a, b, ImColor(1.0f, 1.0f, 1.0f, 0.07f), true, 12.0f);
+		for (auto& item : m_itemsData)
+		{
+			bool locked = item.label->text().find("[Locked]") != std::string::npos;
+			item.label->setColor(locked ? ImColor(0.55f, 0.55f, 0.55f) : ImColor(1.0f, 1.0f, 1.0f));
+		}
+	}
 	ListBoxItem::draw(renderer);
 }
 
