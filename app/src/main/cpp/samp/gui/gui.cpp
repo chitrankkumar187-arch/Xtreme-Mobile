@@ -139,6 +139,10 @@ void UI::drawList()
 
     if (pPlayerTags) pPlayerTags->Render(renderer());
 
+    // 3D text labels (rental points etc.) were stored but never drawn
+    if (pNetGame && pNetGame->GetTextLabelPool())
+        pNetGame->GetTextLabelPool()->Render(renderer());
+
     draw(renderer());
 }
 
