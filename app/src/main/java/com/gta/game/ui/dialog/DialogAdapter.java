@@ -1,6 +1,7 @@
 package com.gta.game.ui.dialog;
 
 import android.app.Activity;
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -162,6 +163,11 @@ public class DialogAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             }
         }
         String str = this.mRowsList.get(viewHolder.getAdapterPosition());
+        // BharatVerse: [Locked] options are greyed out
+        int textColor = str.contains("[Locked]") ? Color.parseColor("#8A8A8A") : Color.WHITE;
+        for (int i4 = 0; i4 < 4; i4++) {
+            viewHolder.mFields[i4].setTextColor(textColor);
+        }
         if (!this.mTablist) {
             viewHolder.mFields[0].setText(Util.getColoredString(str));
         } else {
