@@ -102,6 +102,14 @@ void RenderEffects() {
 //    CRopes::Render();
 //    CGlass::Render();
     CHook::CallFunction<void>(g_libGTASA + 0x5D32E4);
+    // Custom-material objects must render in the 3D pass so the
+    // depth buffer occludes them correctly (not in Render2dStuff).
+    if (pNetGame && pGame && !pGame->IsGamePaused())
+    {
+        CObjectPool* pObjectPool = pNetGame->GetObjectPool();
+        if (pObjectPool)
+            pObjectPool->RenderCustomObjects();
+    }
     CVisibilityPlugins::RenderReallyDrawLastObjects();
     CCoronas::Render();
 
@@ -148,8 +156,6 @@ void Render2dStuff_hook()
         if (pObjectPool)
         {
             pObjectPool->Process();
-
-            pObjectPool->RenderCustomObjects();
 
             // Keep this disabled for now.
             // pObjectPool->ProcessMaterialText();
