@@ -28,13 +28,17 @@ CSettings::CSettings()
 	sprintf(buff, "__android_%d%d", rand() % 1000, rand() % 1000);
 	length = reader.Get("client", "name", buff).copy(m_Settings.szNickName, 24);
 	m_Settings.szNickName[length] = '\0';
-	length = reader.Get("client", "host", "141.95.234.17").copy(m_Settings.szHost, MAX_SETTINGS_STRING);
+	// BharatVerse RP server lock: host/port are hardcoded so the
+	// launcher only ever connects to our own server. The host and
+	// port values in settings.ini are ignored on purpose.
+	length = std::string("91.206.169.39").copy(m_Settings.szHost, MAX_SETTINGS_STRING);
 	m_Settings.szHost[length] = '\0';
 	length = reader.Get("client", "password", "").copy(m_Settings.szPassword, MAX_SETTINGS_STRING);
 	m_Settings.szPassword[length] = '\0';
     length = reader.Get("client", "version", "0.3.7").copy(m_Settings.szVersion, MAX_SETTINGS_STRING);
     m_Settings.szVersion[length] = '\0';
-	m_Settings.iPort = reader.GetInteger("client", "port", 1417);
+	m_Settings.iPort = 7819;
+	Log("Server locked to BharatVerse RP (%s:%d)", m_Settings.szHost, m_Settings.iPort);
     m_Settings.bAutoAim = reader.GetBoolean("client", "autoaim", false);
 
 	// debug
