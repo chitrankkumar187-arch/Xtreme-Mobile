@@ -173,10 +173,13 @@ void C3DTextLabelPool::Draw(ImGuiRenderer* renderer, TEXT_LABEL* label, const CV
         if (fDist <= label->fDistance && fDist >= 0.0f) {
             CVector vecOut;
             typedef void (*CalcScreenCoors_t)(CVector*, CVector*, float*, float*, bool, bool);
-            CalcScreenCoors_t CalcScreenCoors = (CalcScreenCoors_t)(g_libGTASA + (VER_x32 ? 0x005C57E8 + 1 : 0x6E9DF8));
+            // Same CSprite::CalcScreenCoors address playertags/player
+            // bubbles use on this build (0x6E9DF8 crashed the client).
+            CalcScreenCoors_t CalcScreenCoors = (CalcScreenCoors_t)(g_libGTASA + (VER_x32 ? 0x005C57E8 + 1 : 0x5F449C));
 
             if (CalcScreenCoors) {
-                CalcScreenCoors((CVector*)&vecPos, &vecOut, 0, 0, 0, 0);
+                float fWidth = 0.0f, fHeight = 0.0f;
+                CalcScreenCoors((CVector*)&vecPos, &vecOut, &fWidth, &fHeight, 0, 0);
 
                 if (vecOut.z < 1.0f) return;
 
