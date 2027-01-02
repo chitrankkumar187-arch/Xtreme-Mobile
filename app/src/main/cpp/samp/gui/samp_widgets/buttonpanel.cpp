@@ -722,10 +722,11 @@ void ButtonPanel::updateVehiclePassengerButton()
             if (localPlayer)
             {
                 CPlayerPed* playerPed = localPlayer->GetPlayerPed();
-                if (playerPed && playerPed->IsInVehicle())
+                if (playerPed && playerPed->IsInVehicle() &&
+                    playerPed->GetVehicleSeatID() == 0)
                 {
-                    // Show while in any vehicle seat; the server
-                    // commands themselves check for the driver.
+                    // Driver only: passengers get no speedometer
+                    // and no vehicle buttons.
                     showEngineButton = true;
                 }
             }
