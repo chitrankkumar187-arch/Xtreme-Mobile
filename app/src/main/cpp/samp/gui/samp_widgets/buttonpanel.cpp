@@ -585,11 +585,9 @@ void ButtonPanel::updateVehiclePassengerButton()
                 CPlayerPed* playerPed = localPlayer->GetPlayerPed();
                 if (playerPed && playerPed->IsInVehicle())
                 {
-                    CVehicle* vehicle = playerPed->GetCurrentVehicle();
-                    if (vehicle && vehicle->IsDriverLocalPlayer())
-                    {
-                        showEngineButton = true;
-                    }
+                    // Show while in any vehicle seat; the server
+                    // commands themselves check for the driver.
+                    showEngineButton = true;
                 }
             }
         }
@@ -606,6 +604,13 @@ void ButtonPanel::updateVehiclePassengerButton()
     if (m_bLights)
     {
         m_bLights->setVisible(showEngineButton);
+    }
+    if (showEngineButton)
+    {
+        if (m_bLights) { m_bLights->setFixedSize(ImVec2(170.0f, 85.0f)); m_bLights->setPosition(ImVec2(1420.0f, 780.0f)); }
+        if (m_bEngine) { m_bEngine->setFixedSize(ImVec2(170.0f, 85.0f)); m_bEngine->setPosition(ImVec2(1610.0f, 780.0f)); }
+        if (m_bLock)   { m_bLock->setFixedSize(ImVec2(170.0f, 85.0f));   m_bLock->setPosition(ImVec2(1800.0f, 780.0f)); }
+        if (m_speedo)  { m_speedo->setPosition(ImVec2(1650.0f, 890.0f)); }
     }
     if (m_speedo)
     {
