@@ -198,6 +198,106 @@ public final class CacheManager {
                                           long expectedSize,
                                           ProgressListener listener)
             throws Exception {
+        // Parallel range download: GitHub release assets are slow on a
+        // single connection from some networks; 8 connections fix that.
+        final int PARTS = 8;
+        if (expectedSize <= 0) {
+            downloadSingle(url, dest, expectedSize, listener);
+            return;
+        }
+        File[] partFiles = new File[PARTS];
+        long[] partDone = new long[PARTS];
+        Thread[] threads = new Thread[PARTS];
+        final Exception[] error = new Exception[1];
+        long chunk = (expectedSize + PARTS - 1) / PARTS;
+
+        for (int i = 0; i < PARTS; i++) {
+            final int idx = i;
+            final long start = i * chunk;
+            final long end = Math.min(expectedSize - 1, start + chunk - 1);
+            partFiles[i] = new File(dest.getAbsolutePath() + ".part" + i);
+            if (partFiles[i].isFile() && partFiles[i].length() > end - start + 1) {
+                partFiles[i].delete();
+            }
+            partDone[i] = partFiles[i].isFile() ? partFiles[i].length() : 0;
+            threads[i] = new Thread(() -> {
+                try {
+                    long have = partDone[idx];
+                    if (have >= end - start + 1) return;
+                    HttpURLConnection conn = (HttpURLConnection)
+                            new URL(url).openConnection();
+                    conn.setConnectTimeout(15000);
+                    conn.setReadTimeout(60000);
+                    conn.setInstanceFollowRedirects(true);
+                    conn.setRequestProperty("Range",
+                            "bytes=" + (start + have) + "-" + end);
+                    int code = conn.getResponseCode();
+                    if (code != 206) {
+                        throw new java.io.IOException(
+                                "Range download not supported: " + code);
+                    }
+                    InputStream in = new BufferedInputStream(
+                            conn.getInputStream(), 262144);
+                    FileOutputStream out = new FileOutputStream(
+                            partFiles[idx], have > 0);
+                    byte[] buf = new byte[262144];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        out.write(buf, 0, n);
+                        partDone[idx] += n;
+                    }
+                    out.close();
+                    in.close();
+                    conn.disconnect();
+                } catch (Exception e) {
+                    synchronized (error) {
+                        if (error[0] == null) error[0] = e;
+                    }
+                }
+            });
+            threads[i].start();
+        }
+
+        long lastReport = 0;
+        boolean alive = true;
+        while (alive) {
+            alive = false;
+            long done = 0;
+            for (int i = 0; i < PARTS; i++) {
+                done += partDone[i];
+                if (threads[i].isAlive()) alive = true;
+            }
+            long now = System.currentTimeMillis();
+            if (now - lastReport > 300) {
+                lastReport = now;
+                int pct = (int) (done * 100 / expectedSize);
+                listener.onProgress("Downloading game cache...",
+                        pct, done, expectedSize);
+            }
+            if (alive) Thread.sleep(200);
+        }
+        if (error[0] != null) throw error[0];
+
+        // Merge parts
+        FileOutputStream out = new FileOutputStream(dest);
+        byte[] buf = new byte[262144];
+        for (int i = 0; i < PARTS; i++) {
+            InputStream in = new BufferedInputStream(
+                    new FileInputStream(partFiles[i]), 262144);
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            in.close();
+            partFiles[i].delete();
+        }
+        out.close();
+        listener.onProgress("Downloading game cache...", 100,
+                expectedSize, expectedSize);
+    }
+
+    private static void downloadSingle(String url, File dest,
+                                       long expectedSize,
+                                       ProgressListener listener)
+            throws Exception {
         File part = new File(dest.getAbsolutePath() + ".part");
         long existing = part.isFile() ? part.length() : 0;
 
