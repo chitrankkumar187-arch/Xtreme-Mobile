@@ -1,5 +1,9 @@
 package com.gta.game;
 
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 
@@ -8,7 +12,7 @@ import com.joom.paranoid.Obfuscate;
 import com.gta.game.ui.AttachEdit;
 import com.gta.game.ui.LoadingScreen;
 import com.gta.game.ui.dialog.DialogManager;
-import com.rockstargames.oswrapper.GameThread;
+import com.gta.launcher.activity.CharacterSelectionActivity;
 
 @Obfuscate
 public class SAMP extends GTASA implements HeightProvider.HeightListener {
@@ -55,24 +59,36 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         });
     }
 
-    private static long lastBackPressTime = 0;
+    private static boolean gameStarted = false;
 
-    // One back press opens the GTA pause/map menu.
-    // A second back press within 2.5 seconds quits the game.
+    public static boolean isGameStarted() {
+        return gameStarted;
+    }
+
+    // Restart the whole app process into the given activity. This drops
+    // the server connection completely, so the next character selection
+    // connects fresh with the selected character name.
+    public static void restartProcessTo(Context context, Class<?> activityClass) {
+        Intent intent = new Intent(context, activityClass);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        PendingIntent pendingIntent = PendingIntent.getActivity(
+                context, 0, intent,
+                PendingIntent.FLAG_CANCEL_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        AlarmManager alarmManager =
+                (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (alarmManager != null) {
+            alarmManager.set(AlarmManager.RTC,
+                    System.currentTimeMillis() + 150, pendingIntent);
+        }
+        System.exit(0);
+    }
+
+    // Back press: leave the game, disconnect from the server and go to
+    // character selection. Selecting a character reconnects fresh.
     public static void handleBackPress() {
-        long now = System.currentTimeMillis();
-        if (now - lastBackPressTime < 300) {
-            return; // duplicate event from view + activity, ignore
+        if (instance != null) {
+            restartProcessTo(instance, CharacterSelectionActivity.class);
         }
-        if (now - lastBackPressTime < 2500) {
-            lastBackPressTime = 0;
-            if (instance != null) {
-                instance.exitGame();
-            }
-            return;
-        }
-        lastBackPressTime = now;
-        GameThread.INSTANCE.onBackButtonPressed();
     }
 
     @Override
@@ -107,6 +123,7 @@ public class SAMP extends GTASA implements HeightProvider.HeightListener {
         Log.i(TAG, "**** onCreate");
         super.onCreate(savedInstanceState);
 
+        gameStarted = true;
         mDialog     = new DialogManager(this);
         mAttachEdit = new AttachEdit(this);
         mLoadingScreen = new LoadingScreen(this);

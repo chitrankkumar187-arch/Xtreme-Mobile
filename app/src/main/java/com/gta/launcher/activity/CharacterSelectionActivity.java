@@ -512,6 +512,14 @@ public class CharacterSelectionActivity extends AppCompatActivity {
                 Toast.LENGTH_SHORT
         ).show();
 
+        // If the game already ran in this process, its old server
+        // connection is still alive. Restart the process so we connect
+        // fresh with the selected character name.
+        if (SAMP.isGameStarted()) {
+            SAMP.restartProcessTo(this, SAMP.class);
+            return;
+        }
+
         Intent intent =
                 new Intent(
                         this,
