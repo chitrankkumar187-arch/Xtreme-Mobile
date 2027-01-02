@@ -88,6 +88,12 @@
             android:exported="false" />
 
         <activity
+            android:name="com.gta.launcher.activity.SettingsActivity"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar.FullScreen"
+            android:exported="false" />
+
+        <activity
             android:theme="@style/GameActivity"
             android:name="com.rockstargames.gtasa.DownloaderActivity"
             android:exported="true"

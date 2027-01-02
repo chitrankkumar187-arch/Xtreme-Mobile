@@ -42,26 +42,35 @@ public class LoginActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        setContentView(R.layout.activity_login);
-
         auth = FirebaseAuth.getInstance();
         firestore = FirebaseFirestore.getInstance();
         credentialManager = CredentialManager.create(this);
         executor = Executors.newSingleThreadExecutor();
 
-        Button googleButton = findViewById(R.id.googleSignInButton);
-
-        googleButton.setOnClickListener(v -> startGoogleSignIn());
-
         /*
-         * If Firebase already has a signed-in user,
-         * check whether the BharatVerse profile exists.
+         * If Firebase already has a signed-in user, do not
+         * flash the login screen. Show a black loading
+         * screen while the BharatVerse profile is checked,
+         * then go straight home (or to username setup).
+         * The login screen is only for signed-out users.
          */
         FirebaseUser currentUser = auth.getCurrentUser();
 
         if (currentUser != null) {
+            setContentView(R.layout.activity_loading);
             checkExistingProfile(currentUser);
+        } else {
+            showLoginUi();
         }
+    }
+
+    private void showLoginUi() {
+
+        setContentView(R.layout.activity_login);
+
+        Button googleButton = findViewById(R.id.googleSignInButton);
+
+        googleButton.setOnClickListener(v -> startGoogleSignIn());
     }
 
     /**
@@ -361,6 +370,10 @@ public class LoginActivity extends AppCompatActivity {
                                     "Firestore profile check failed",
                                     e
                             );
+
+                            // Never leave the user stuck on the
+                            // black loading screen.
+                            showLoginUi();
 
                             Toast.makeText(
                                     this,

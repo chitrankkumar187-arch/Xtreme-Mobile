@@ -41,6 +41,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView usernameText;
     private TextView gcText;
     private Button startButton;
+    private Button settingsButton;
 
     private Handler handler =
             new Handler(Looper.getMainLooper());
@@ -140,6 +141,9 @@ public class MainActivity extends AppCompatActivity {
 
         startButton =
                 findViewById(R.id.startButton);
+
+        settingsButton =
+                findViewById(R.id.settingsButton);
     }
 
     private void setupClickListeners() {
@@ -163,6 +167,15 @@ public class MainActivity extends AppCompatActivity {
 
             openServerSelection();
         });
+
+        settingsButton.setOnClickListener(v ->
+                startActivity(
+                        new Intent(
+                                MainActivity.this,
+                                SettingsActivity.class
+                        )
+                )
+        );
     }
 
     private void loadAccountData() {
@@ -178,6 +191,18 @@ public class MainActivity extends AppCompatActivity {
                     Toast.LENGTH_LONG
             ).show();
 
+            Intent intent =
+                    new Intent(
+                            MainActivity.this,
+                            LoginActivity.class
+                    );
+
+            intent.addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK
+                            | Intent.FLAG_ACTIVITY_CLEAR_TASK
+            );
+
+            startActivity(intent);
             finish();
             return;
         }
