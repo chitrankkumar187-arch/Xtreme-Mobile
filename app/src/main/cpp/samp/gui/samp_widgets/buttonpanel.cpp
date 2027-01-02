@@ -130,32 +130,34 @@ ButtonPanel::ButtonPanel()
 
     m_bEngine->setCallback([this]()
     {
-        if (!m_bEngine->visible() || !pNetGame)
-            return;
-
-        CPlayerPool* pool = pNetGame->GetPlayerPool();
-        if (!pool)
-            return;
-
-        CLocalPlayer* lp = pool->GetLocalPlayer();
-        if (!lp)
-            return;
-
-        CPlayerPed* ped = lp->GetPlayerPed();
-        if (!ped || !ped->IsInVehicle())
-            return;
-
-        CVehicle* vehicle = ped->GetCurrentVehicle();
-        if (!vehicle)
-            return;
-
-        // Toggle. VehiclePool reapplies GetEngineState() every
-        // tick, so this sticks until the server sends its own
-        // SetVehicleParamsEx state.
-        vehicle->ApplyEngineState(
-            vehicle->GetEngineState() == 1 ? 0 : 1
-        );
+        if (m_bEngine->visible() && pNetGame)
+            pNetGame->SendChatCommand("/vengine");
     });
+
+    // Vehicle lock button (shown while driving)
+    m_bLock = new CButton("LOCK", UISettings::fontSize() / 2);
+    m_bLock->setAVisible(true);
+    m_bLock->setVisible(false);
+    m_bLock->setCallback([this]()
+    {
+        if (m_bLock->visible() && pNetGame)
+            pNetGame->SendChatCommand("/vlock");
+    });
+
+    // Vehicle lights button (shown while driving)
+    m_bLights = new CButton("LIGHTS", UISettings::fontSize() / 2);
+    m_bLights->setAVisible(true);
+    m_bLights->setVisible(false);
+    m_bLights->setCallback([this]()
+    {
+        if (m_bLights->visible() && pNetGame)
+            pNetGame->SendChatCommand("/vlights");
+    });
+
+    // Speedometer (bottom corner, shown while driving)
+    m_speedo = new Label("0 km/h", ImColor(0xFF, 0xD5, 0x4A), true,
+        UISettings::fontSize());
+    m_speedo->setVisible(false);
 
     //==================================================
     // Existing other buttons
@@ -407,6 +409,9 @@ ButtonPanel::ButtonPanel()
     this->addChild(m_bG);
 
     this->addChild(m_bEngine);
+    this->addChild(m_bLock);
+    this->addChild(m_bLights);
+    this->addChild(m_speedo);
 
     //this->addChild(m_bFOOD);
 
@@ -468,15 +473,25 @@ void ButtonPanel::performLayout()
             );
     }
 
+    // Bottom-right cluster: LIGHTS | ENGINE | LOCK above the speedometer
+    if (m_bLights)
+    {
+        m_bLights->setFixedSize(ImVec2(170.0f, 85.0f));
+        m_bLights->setPosition(ImVec2(1640.0f, 800.0f));
+    }
     if (m_bEngine)
     {
-        m_bEngine->setFixedSize(
-            ImVec2(150.0f, 85.0f)
-            );
-
-        m_bEngine->setPosition(
-            ImVec2(1880.0f, 340.0f)
-            );
+        m_bEngine->setFixedSize(ImVec2(170.0f, 85.0f));
+        m_bEngine->setPosition(ImVec2(1830.0f, 800.0f));
+    }
+    if (m_bLock)
+    {
+        m_bLock->setFixedSize(ImVec2(170.0f, 85.0f));
+        m_bLock->setPosition(ImVec2(2020.0f, 800.0f));
+    }
+    if (m_speedo)
+    {
+        m_speedo->setPosition(ImVec2(1900.0f, 910.0f));
     }
 }
 
@@ -583,5 +598,36 @@ void ButtonPanel::updateVehiclePassengerButton()
     if (m_bEngine)
     {
         m_bEngine->setVisible(showEngineButton);
+    }
+    if (m_bLock)
+    {
+        m_bLock->setVisible(showEngineButton);
+    }
+    if (m_bLights)
+    {
+        m_bLights->setVisible(showEngineButton);
+    }
+    if (m_speedo)
+    {
+        m_speedo->setVisible(showEngineButton);
+        if (showEngineButton && pNetGame)
+        {
+            CPlayerPool* playerPool = pNetGame->GetPlayerPool();
+            CLocalPlayer* localPlayer =
+                playerPool ? playerPool->GetLocalPlayer() : nullptr;
+            CPlayerPed* playerPed =
+                localPlayer ? localPlayer->GetPlayerPed() : nullptr;
+            CVehicle* vehicle =
+                playerPed ? playerPed->GetCurrentVehicle() : nullptr;
+            if (vehicle && vehicle->m_pVehicle)
+            {
+                float speed =
+                    vehicle->m_pVehicle->GetMoveSpeed().Magnitude() * 180.0f;
+                char buf[32];
+                snprintf(buf, sizeof(buf), "%d km/h", (int)speed);
+                m_speedo->setText(buf);
+                m_speedo->performLayout();
+            }
+        }
     }
 }

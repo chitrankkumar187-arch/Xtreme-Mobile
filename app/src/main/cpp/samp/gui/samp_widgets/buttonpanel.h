@@ -19,6 +19,9 @@ public:
 private:
     CButton* m_bG;
     CButton* m_bEngine;
+    CButton* m_bLock;
+    CButton* m_bLights;
+    Label* m_speedo;
 
     Button* m_bY;
     Button* m_bN;
