@@ -36,6 +36,27 @@ JavaVM* javaVM;
 
 char* g_pszStorage = "/storage/emulated/0/GTA/";
 
+const char* ResolveStorage()
+{
+    static const char* kNewPath =
+        "/storage/emulated/0/Android/data/com.gta.game/files/GTA/";
+    static const char* kOldPath = "/storage/emulated/0/GTA/";
+    static const char* kFormats[] = { "etc2", "etc", "dxt", "pvr" };
+    for (const char* fmt : kFormats)
+    {
+        char check[255]{};
+        snprintf(check, sizeof(check),
+                 "%stexdb/mobile/mobile.%s.tmb", kNewPath, fmt);
+        if (access(check, F_OK) == 0)
+        {
+            g_pszStorage = (char*)kNewPath;
+            return g_pszStorage;
+        }
+    }
+    g_pszStorage = (char*)kOldPath;
+    return g_pszStorage;
+}
+
 UI* pUI = nullptr;
 CGame *pGame = nullptr;
 
@@ -403,7 +424,7 @@ void Log(const char* fmt, ...)
 
 	if (flLog == nullptr && pszStorage != nullptr)
 	{
-		sprintf(buffer, "/storage/emulated/0/GTA/logcat.txt");
+		sprintf(buffer, "%slogcat.txt", ResolveStorage());
 		flLog = fopen(buffer, "a");
 	}
 

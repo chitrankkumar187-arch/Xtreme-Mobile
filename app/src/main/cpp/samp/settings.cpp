@@ -12,7 +12,7 @@ CSettings::CSettings()
 	Log("Loading settings..");	
 
 	char buff[0x7F];
-	sprintf(buff, "/storage/emulated/0/GTA/SAMP/settings.ini");
+	sprintf(buff, "%sSAMP/settings.ini", ResolveStorage());
 
 	INIReader reader(buff);
 

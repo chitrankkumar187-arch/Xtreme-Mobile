@@ -15,6 +15,9 @@
 #include "vendor/bass/bass_fx.h"
 
 extern char* g_pszStorage;
+// Picks Android/data/com.gta.game/files/GTA/ when the downloaded
+// cache is there, else the legacy /storage/emulated/0/GTA/.
+const char* ResolveStorage();
 
 #ifndef SAFE_DELETE
 	#define SAFE_DELETE(p) { if (p) { delete (p); (p) = NULL; } }

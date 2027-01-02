@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.gta.game.R;
 import com.gta.game.SAMP;
+import com.gta.launcher.util.CacheManager;
 import com.gta.launcher.util.SampSettings;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -459,41 +460,55 @@ public class CharacterSelectionActivity extends AppCompatActivity {
       );
     }
 
-    // libGame.so crashes with SIGSEGV in
-    // TextureDatabaseRuntime::SortEntries() when the texture
-    // cache is missing (it dereferences the failed load), so
-    // check before launching the game and tell the user what
-    // is missing instead of crashing on connect.
-    private boolean isGameCachePresent() {
-        String[] formats = {"etc2", "etc", "dxt", "pvr"};
-        for (String fmt : formats) {
-            File tmb = new File(
-                    "/storage/emulated/0/GTA/texdb/mobile/mobile."
-                            + fmt + ".tmb");
-            if (tmb.isFile() && tmb.length() > 0) {
-                return true;
-            }
-        }
-        return false;
-    }
-
+    // Before connecting, make sure the game cache is present and
+    // up to date. Missing/outdated cache is downloaded from GitHub
+    // into Android/data/com.gta.game/files/GTA/. The old
+    // /storage/emulated/0/GTA/ location still works as fallback.
     private void connectWithCharacter(
             String nickname) {
 
-        if (!isGameCachePresent()) {
-            Toast.makeText(
-                    this,
-                    "Game cache missing: extract it to "
-                            + "/storage/emulated/0/GTA/ so that "
-                            + "GTA/texdb/mobile/mobile.etc.tmb "
-                            + "(or .dxt.tmb) exists. "
-                            + "Check there is no GTA/GTA double folder.",
-                    Toast.LENGTH_LONG
-            ).show();
-            return;
-        }
+        android.app.ProgressDialog dialog =
+                new android.app.ProgressDialog(this);
+        dialog.setTitle("BharatVerse RP");
+        dialog.setMessage("Checking game files...");
+        dialog.setCancelable(false);
+        dialog.setProgressStyle(
+                android.app.ProgressDialog.STYLE_HORIZONTAL);
+        dialog.setMax(100);
+        dialog.show();
+
+        CacheManager.ensureCache(this, new CacheManager.ProgressListener() {
+            @Override
+            public void onProgress(String stage, int percent,
+                                   long doneBytes, long totalBytes) {
+                runOnUiThread(() -> {
+                    dialog.setMessage(stage);
+                    dialog.setProgress(percent);
+                });
+            }
+
+            @Override
+            public void onDone(boolean success, String message) {
+                runOnUiThread(() -> {
+                    dialog.dismiss();
+                    if (!success) {
+                        Toast.makeText(
+                                CharacterSelectionActivity.this,
+                                message,
+                                Toast.LENGTH_LONG
+                        ).show();
+                        return;
+                    }
+                    startGame(nickname);
+                });
+            }
+        });
+    }
+
+    private void startGame(String nickname) {
 
         if (!SampSettings.setNickname(
+                this,
                 nickname
         )) {
 

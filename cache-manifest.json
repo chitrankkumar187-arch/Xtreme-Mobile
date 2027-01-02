@@ -1,0 +1,7 @@
+{
+  "cache_version": 1,
+  "zip_url": "",
+  "sha256": "",
+  "zip_size": 0,
+  "notes": "BharatVerse RP cache v1. Set zip_url to the GitHub Release asset URL and sha256/zip_size after uploading bharatverse-cache-v1.zip, then bump cache_version for every cache update."
+}

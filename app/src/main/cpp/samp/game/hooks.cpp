@@ -1460,7 +1460,7 @@ void ApplyFPSPatch(uint8_t fps);
 void (*NvUtilInit)();
 void NvUtilInit_hook() {
     Log("NvUtilInit");
-    g_pszStorage = "/storage/emulated/0/GTA/";
+    ResolveStorage();
 
     LOGI("Storage located at %s", g_pszStorage);
     NvUtilInit();
@@ -1481,7 +1481,7 @@ stFile* NvFOpen(const char *r1)
 {
     LOGI("NvFOpen %s", r1);
     strcpy(lastFile, r1);
-    g_pszStorage = "/storage/emulated/0/GTA/";
+    ResolveStorage();
     static char path[255]{};
     memset(path, 0, sizeof(path));
 
@@ -2112,7 +2112,7 @@ bool CGame__InitialiseRenderWare_hook() {
         {
             char check[255]{};
             snprintf(check, sizeof(check),
-                     "/storage/emulated/0/GTA/texdb/mobile/mobile.%s.tmb", fmt);
+                     "%stexdb/mobile/mobile.%s.tmb", ResolveStorage(), fmt);
             if (access(check, F_OK) == 0)
             {
                 Log("Texture cache found: %s", check);
@@ -2121,8 +2121,7 @@ bool CGame__InitialiseRenderWare_hook() {
         }
         if (!found)
             Log("ERROR: no texdb/mobile/mobile.<etc2|etc|dxt|pvr>.tmb under "
-                "/storage/emulated/0/GTA/ - game cache missing or "
-                "extracted to the wrong folder");
+                "%s - game cache missing", ResolveStorage());
     }
 
     CGame__InitialiseRenderWare();
@@ -2143,13 +2142,18 @@ void InstallUrezHooks()
     // Pick the format the cache actually ships instead; the
     // NvFOpen fallback then maps .etc -> .etc2 when needed.
     const char *fmt = nullptr;
-    if (access("/storage/emulated/0/GTA/texdb/menu/menu.etc2.tmb", F_OK) == 0 ||
-        access("/storage/emulated/0/GTA/texdb/menu/menu.etc.tmb", F_OK) == 0 ||
-        access("/storage/emulated/0/GTA/texdb/player/player.etc2.tmb", F_OK) == 0 ||
-        access("/storage/emulated/0/GTA/texdb/player/player.etc.tmb", F_OK) == 0)
+    char probe[255]{};
+    auto exists = [&](const char* rel) {
+        snprintf(probe, sizeof(probe), "%s%s", ResolveStorage(), rel);
+        return access(probe, F_OK) == 0;
+    };
+    if (exists("texdb/menu/menu.etc2.tmb") ||
+        exists("texdb/menu/menu.etc.tmb") ||
+        exists("texdb/player/player.etc2.tmb") ||
+        exists("texdb/player/player.etc.tmb"))
         fmt = "etc";
-    else if (access("/storage/emulated/0/GTA/texdb/menu/menu.dxt.tmb", F_OK) == 0 ||
-             access("/storage/emulated/0/GTA/texdb/player/player.dxt.tmb", F_OK) == 0)
+    else if (exists("texdb/menu/menu.dxt.tmb") ||
+             exists("texdb/player/player.dxt.tmb"))
         fmt = "dxt";
 
     if (!fmt)

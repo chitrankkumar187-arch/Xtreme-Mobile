@@ -1,5 +1,6 @@
 package com.gta.launcher.util;
 
+import android.content.Context;
 import android.util.Log;
 
 import java.io.File;
@@ -10,19 +11,56 @@ public final class SampSettings {
 
     private static final String TAG = "SampSettings";
 
-    private static final String SETTINGS_PATH =
-            "/storage/emulated/0/GTA/SAMP/settings.ini";
+    private static String settingsPath(Context context) {
+        return new File(CacheManager.activeGtaDir(context),
+                "SAMP/settings.ini").getAbsolutePath();
+    }
+
+    private static final String TEMPLATE =
+            "[client]\n"
+            + "name = Player\n"
+            + "host = 91.206.169.39\n"
+            + "port = 7819\n"
+            + "version = 0.3.7\n"
+            + "autologin = 0\n"
+            + "server = 0\n"
+            + "debug = 0\n"
+            + "headmove = 0\n"
+            + "dl = 1\n"
+            + "timestamp = 0\n"
+            + "\n[gui]\n"
+            + "hparmourtext = 0\n"
+            + "damageinformer = 1\n"
+            + "text3dinveh = 1\n"
+            + "Font = arial_bold.ttf\n"
+            + "FontSize = 30.000000\n"
+            + "FontOutline = 2\n"
+            + "fps = 144\n"
+            + "ChatFontSize = 35\n"
+            + "MaxMessages = 8\n"
+            + "androidKeyboard = 0\n"
+            + "outfit = 1\n"
+            + "cutout = 0\n";
 
     private SampSettings() {
     }
 
-    public static boolean setNickname(String nickname) {
+    public static boolean setNickname(Context context, String nickname) {
 
-        File file = new File(SETTINGS_PATH);
+        File file = new File(settingsPath(context));
 
         if (!file.exists()) {
-            Log.e(TAG, "settings.ini not found: " + SETTINGS_PATH);
-            return false;
+            try {
+                File parent = file.getParentFile();
+                if (parent != null && !parent.exists()) parent.mkdirs();
+                java.io.FileOutputStream fos =
+                        new java.io.FileOutputStream(file);
+                fos.write(TEMPLATE.getBytes());
+                fos.close();
+            } catch (IOException e) {
+                Log.e(TAG, "Could not create settings.ini", e);
+                return false;
+            }
         }
 
         try {
