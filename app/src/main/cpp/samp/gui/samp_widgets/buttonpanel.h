@@ -25,6 +25,7 @@ private:
     CButton* m_bEngine;
     CButton* m_bLock;
     CButton* m_bLights;
+    CButton* m_bInteract;
     Label* m_speedo;
 
     Button* m_bY;

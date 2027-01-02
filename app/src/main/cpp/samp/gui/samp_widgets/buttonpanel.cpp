@@ -158,6 +158,16 @@ ButtonPanel::ButtonPanel()
     });
 
     // Speedometer (bottom corner, shown while driving)
+    m_bInteract = new CButton("USE", UISettings::fontSize() / 3);
+    m_bInteract->setAVisible(true);
+    m_bInteract->setIconType(4);
+    m_bInteract->setVisible(false);
+    m_bInteract->setHoldCallback([this]()
+    {
+        if (pNetGame)
+            pNetGame->SendChatCommand("/vehmenu");
+    });
+
     m_speedo = new Label("0 km/h", ImColor(0xFF, 0xD5, 0x4A), true,
         UISettings::fontSize());
     m_speedo->setVisible(false);
@@ -415,6 +425,7 @@ ButtonPanel::ButtonPanel()
     this->addChild(m_bLock);
     this->addChild(m_bLights);
     this->addChild(m_speedo);
+    this->addChild(m_bInteract);
 
     //this->addChild(m_bFOOD);
 
@@ -620,6 +631,15 @@ void ButtonPanel::updateVehiclePassengerButton()
         m_bG->setVisible(
             showPassengerButton
         );
+    }
+    if (m_bInteract)
+    {
+        m_bInteract->setVisible(showPassengerButton);
+        if (showPassengerButton)
+        {
+            m_bInteract->setFixedSize(ImVec2(90.0f, 90.0f));
+            m_bInteract->setPosition(ImVec2(1150.0f, 300.0f));
+        }
     }
 
     // ENGINE button: only while the local player is driving.

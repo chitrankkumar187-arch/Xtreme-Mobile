@@ -118,13 +118,24 @@ public:
             m_label->setVisible(type == 0);
     }
 
+    // Hold-to-activate: callback fires after holding 1 second,
+    // with a progress bar drawn under the button.
+    void setHoldCallback(const std::function<void()>& callback)
+    {
+        m_holdCallback = callback;
+    }
+
     virtual void performLayout() override;
     virtual void draw(ImGuiRenderer* renderer) override;
+    virtual void touchPushEvent() override;
     virtual void touchPopEvent() override;
 
 private:
     Label* m_label;
     std::function<void()> m_callback;
+    std::function<void()> m_holdCallback;
+    uint32_t m_holdStart = 0;
+    bool m_holdFired = false;
 
     ImColor m_color;
     ImColor m_colorFocused;

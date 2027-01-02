@@ -207,6 +207,38 @@ void CButton::draw(ImGuiRenderer* renderer)
                                    gold, thick);
             }
         }
+        else if (m_iconType == 4)
+        {
+            // Interact: pointing hand (finger + palm arc)
+            renderer->drawLine(ImVec2(c.x, c.y - r * 1.2f),
+                               ImVec2(c.x, c.y + r * 0.1f), gold, thick * 1.4f);
+            ImVec2 prev;
+            for (int i = 0; i <= 20; i++)
+            {
+                float a = 0.3f + (float)i / 20.0f * 4.4f;
+                ImVec2 pt(c.x + cosf(a) * r * 0.85f,
+                          c.y + r * 0.35f + sinf(a) * r * 0.75f);
+                if (i > 0) renderer->drawLine(prev, pt, gold, thick);
+                prev = pt;
+            }
+        }
+
+        // Hold progress bar
+        if (m_holdCallback && m_holdStart != 0 && focused())
+        {
+            float frac = (float)(GetTickCount() - m_holdStart) / 1000.0f;
+            if (frac > 1.0f) frac = 1.0f;
+            ImVec2 barPos = ImVec2(pos.x, pos.y + sz.y + 6.0f);
+            renderer->drawRect(barPos, barPos + ImVec2(sz.x, 10.0f),
+                               ImColor(0x22, 0x22, 0x22, 0xCC), true, 5.0f);
+            renderer->drawRect(barPos, barPos + ImVec2(sz.x * frac, 10.0f),
+                               gold, true, 5.0f);
+            if (frac >= 1.0f && !m_holdFired)
+            {
+                m_holdFired = true;
+                m_holdCallback();
+            }
+        }
         return;
     }
 
@@ -216,10 +248,20 @@ void CButton::draw(ImGuiRenderer* renderer)
     Widget::draw(renderer);
 }
 
+void CButton::touchPushEvent()
+{
+    m_holdStart = GetTickCount();
+    m_holdFired = false;
+}
+
 void CButton::touchPopEvent()
 {
+    m_holdStart = 0;
     if (!OpenButton && !m_AVisible)
         return;
+
+    if (m_holdCallback)
+        return; // hold buttons fire from draw(), not on release
 
     if (m_callback)
         m_callback();
