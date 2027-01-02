@@ -1,5 +1,7 @@
 package com.rockstargames.oswrapper.view;
 
+import com.gta.game.SAMP;
+
 import android.graphics.PointF;
 import android.util.Log;
 import android.util.SparseArray;
@@ -133,7 +135,8 @@ public class InputHandler implements GameViewHandler {
 
     private void onBackPressed() {
         Log.i(TAG, "[!!] onBackPressed");
-        GameThread.INSTANCE.onBackButtonPressed();
+        // One back = pause/map menu, double back = quit (handled in SAMP)
+        SAMP.handleBackPress();
     }
 
     // -----------------------------------------------------------------------

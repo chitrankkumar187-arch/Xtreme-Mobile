@@ -18,11 +18,11 @@
 		app:srcCompat="@drawable/ic_dialog_select" />
 
 	<TextView
-		android:textSize="@dimen/_8sdp"
+		android:textSize="@dimen/_13sdp"
 		android:textColor="#ffffffff"
 		android:id="@+id/item_field1"
-		android:paddingTop="@dimen/_3sdp"
-		android:paddingBottom="@dimen/_3sdp"
+		android:paddingTop="@dimen/_6sdp"
+		android:paddingBottom="@dimen/_6sdp"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:text="Field1\u0009"
@@ -36,11 +36,11 @@
 		app:layout_constraintTop_toTopOf="parent" />
 
 	<TextView
-		android:textSize="@dimen/_8sdp"
+		android:textSize="@dimen/_13sdp"
 		android:textColor="#ffffffff"
 		android:id="@+id/item_field2"
-		android:paddingTop="@dimen/_3sdp"
-		android:paddingBottom="@dimen/_3sdp"
+		android:paddingTop="@dimen/_6sdp"
+		android:paddingBottom="@dimen/_6sdp"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:text="Field2\u0009"
@@ -53,11 +53,11 @@
 		app:layout_constraintTop_toTopOf="parent" />
 
 	<TextView
-		android:textSize="@dimen/_8sdp"
+		android:textSize="@dimen/_13sdp"
 		android:textColor="#ffffffff"
 		android:id="@+id/item_field3"
-		android:paddingTop="@dimen/_3sdp"
-		android:paddingBottom="@dimen/_3sdp"
+		android:paddingTop="@dimen/_6sdp"
+		android:paddingBottom="@dimen/_6sdp"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:text="Field3\u0009"
@@ -70,11 +70,11 @@
 		app:layout_constraintTop_toTopOf="parent" />
 
 	<TextView
-		android:textSize="@dimen/_8sdp"
+		android:textSize="@dimen/_13sdp"
 		android:textColor="#ffffffff"
 		android:id="@+id/item_field4"
-		android:paddingTop="@dimen/_3sdp"
-		android:paddingBottom="@dimen/_3sdp"
+		android:paddingTop="@dimen/_6sdp"
+		android:paddingBottom="@dimen/_6sdp"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:text="Field4\u0009"

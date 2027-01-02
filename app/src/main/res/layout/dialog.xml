@@ -38,7 +38,7 @@
 				android:singleLine="true"
 				android:text="test"
 				android:textColor="#FFD54A"
-				android:textSize="44.0px"
+				android:textSize="64.0px"
 				app:layout_constraintEnd_toEndOf="parent"
 				app:layout_constraintStart_toStartOf="parent"
 				app:layout_constraintTop_toTopOf="parent" />
@@ -69,7 +69,7 @@
 						android:fontFamily="@font/muller_medium"
 						android:text="Text\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText\nText"
 						android:textColor="#ffffffff"
-						android:textSize="28.0px"
+						android:textSize="42.0px"
 						app:layout_constraintStart_toStartOf="parent"
 						app:layout_constraintTop_toTopOf="parent" />
 
@@ -109,7 +109,7 @@
 					android:singleLine="true"
 					android:textColor="#ffffffff"
 					android:textColorHint="#7affffff"
-					android:textSize="32.0px"
+					android:textSize="46.0px"
 					app:layout_constraintBottom_toBottomOf="parent"
 					app:layout_constraintEnd_toEndOf="parent"
 					app:layout_constraintStart_toStartOf="parent"
@@ -151,7 +151,7 @@
 						android:singleLine="true"
 						android:text="Field1"
 						android:textColor="@color/white"
-						android:textSize="32.0px"
+						android:textSize="46.0px"
 						app:layout_constraintStart_toStartOf="parent"
 						app:layout_constraintTop_toTopOf="parent" />
 
@@ -166,7 +166,7 @@
 						android:singleLine="true"
 						android:text="Field2"
 						android:textColor="@color/white"
-						android:textSize="32.0px"
+						android:textSize="46.0px"
 						app:layout_constraintStart_toEndOf="@+id/dialog_field1"
 						app:layout_constraintTop_toTopOf="parent" />
 
@@ -181,7 +181,7 @@
 						android:singleLine="true"
 						android:text="Field2"
 						android:textColor="@color/white"
-						android:textSize="32.0px"
+						android:textSize="46.0px"
 						app:layout_constraintStart_toEndOf="@+id/dialog_field2"
 						app:layout_constraintTop_toTopOf="parent" />
 
@@ -196,7 +196,7 @@
 						android:singleLine="true"
 						android:text="Field4"
 						android:textColor="@color/white"
-						android:textSize="32.0px"
+						android:textSize="46.0px"
 						app:layout_constraintStart_toEndOf="@+id/dialog_field3"
 						app:layout_constraintTop_toTopOf="parent" />
 
@@ -273,7 +273,7 @@
 						android:singleLine="true"
 						android:text="OK"
 						android:textColor="#ffffffff"
-						android:textSize="32.0px"
+						android:textSize="46.0px"
 						app:layout_constraintBottom_toBottomOf="parent"
 						app:layout_constraintEnd_toEndOf="parent"
 						app:layout_constraintStart_toStartOf="parent"
@@ -307,7 +307,7 @@
 						android:singleLine="true"
 						android:text="Отмена"
 						android:textColor="#ffffffff"
-						android:textSize="32.0px"
+						android:textSize="46.0px"
 						app:layout_constraintBottom_toBottomOf="parent"
 						app:layout_constraintEnd_toEndOf="parent"
 						app:layout_constraintStart_toStartOf="parent"
