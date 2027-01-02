@@ -503,6 +503,53 @@ void ButtonPanel::performLayout()
 // Existing passenger button visibility
 //======================================================
 
+void ButtonPanel::draw(ImGuiRenderer* renderer)
+{
+    Widget::draw(renderer);
+
+    if (!m_speedo || !m_speedo->visible() || !pNetGame) return;
+
+    // Vehicle health from the local vehicle entity (0-1000)
+    float health = 1000.0f;
+    CPlayerPool* playerPool = pNetGame->GetPlayerPool();
+    CLocalPlayer* localPlayer = playerPool ? playerPool->GetLocalPlayer() : nullptr;
+    CPlayerPed* playerPed = localPlayer ? localPlayer->GetPlayerPed() : nullptr;
+    CVehicle* vehicle = playerPed ? playerPed->GetCurrentVehicle() : nullptr;
+    if (vehicle) health = vehicle->GetHealth();
+    if (health < 0.0f) health = 0.0f;
+    if (health > 1000.0f) health = 1000.0f;
+
+    ImVec2 base = absolutePosition() + ImVec2(500.0f, 432.0f);
+    float barW = 200.0f, barH = 10.0f;
+
+    // Fuel bar (gold, red when low)
+    float fuelFrac = m_fuel / 100.0f;
+    if (fuelFrac < 0.0f) fuelFrac = 0.0f;
+    if (fuelFrac > 1.0f) fuelFrac = 1.0f;
+    renderer->drawRect(base, base + ImVec2(barW, barH),
+                       ImColor(0x22, 0x22, 0x22, 0xCC), true, 5.0f);
+    renderer->drawRect(base, base + ImVec2(barW * fuelFrac, barH),
+                       fuelFrac < 0.15f ? ImColor(0xE0, 0x30, 0x30)
+                                        : ImColor(0xFF, 0xD5, 0x4A),
+                       true, 5.0f);
+    renderer->drawText(base + ImVec2(barW + 6.0f, -4.0f),
+                       ImColor(0xFF, 0xFF, 0xFF), "FUEL", true,
+                       UISettings::fontSize() / 3);
+
+    // Health bar (green -> red)
+    ImVec2 base2 = base + ImVec2(0.0f, barH + 6.0f);
+    float hpFrac = health / 1000.0f;
+    renderer->drawRect(base2, base2 + ImVec2(barW, barH),
+                       ImColor(0x22, 0x22, 0x22, 0xCC), true, 5.0f);
+    renderer->drawRect(base2, base2 + ImVec2(barW * hpFrac, barH),
+                       hpFrac < 0.3f ? ImColor(0xE0, 0x30, 0x30)
+                                     : ImColor(0x3D, 0xD6, 0x6B),
+                       true, 5.0f);
+    renderer->drawText(base2 + ImVec2(barW + 6.0f, -4.0f),
+                       ImColor(0xFF, 0xFF, 0xFF), "HP", true,
+                       UISettings::fontSize() / 3);
+}
+
 void ButtonPanel::updateVehiclePassengerButton()
 {
     bool showPassengerButton = false;

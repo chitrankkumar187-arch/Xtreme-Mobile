@@ -331,7 +331,13 @@ void ClientMessage(RPCParameters *rpcParams)
 		bsData.Read(szMsg, dwStrLen);
 		szMsg[dwStrLen] = '\0';
 		Log::addParameter("szMsg", szMsg);
-		if (pUI) pUI->chat()->addClientMessage(Encoding::cp2utf(szMsg), UI::fixcolor(dwColor));
+		// Hidden fuel sync from BharatVerse gamemode: [BVFUEL]<percent>
+		if (strncmp(szMsg, "[BVFUEL]", 8) == 0)
+		{
+			if (pUI && pUI->buttonpanel())
+				pUI->buttonpanel()->m_fuel = (float)atof(szMsg + 8);
+		}
+		else if (pUI) pUI->chat()->addClientMessage(Encoding::cp2utf(szMsg), UI::fixcolor(dwColor));
 	}
 }
 // 0.3.7

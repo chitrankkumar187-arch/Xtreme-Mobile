@@ -6,6 +6,10 @@ public:
     ButtonPanel();
 
     void performLayout() override;
+    void draw(ImGuiRenderer* renderer) override;
+
+    // Fuel % synced from the server via hidden [BVFUEL] messages
+    float m_fuel = 100.0f;
 
     // Updates the existing G passenger button.
     void updateVehiclePassengerButton();
