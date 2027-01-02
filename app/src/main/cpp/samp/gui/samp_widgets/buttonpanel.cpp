@@ -476,22 +476,22 @@ void ButtonPanel::performLayout()
     // Bottom-right cluster: LIGHTS | ENGINE | LOCK above the speedometer
     if (m_bLights)
     {
-        m_bLights->setFixedSize(ImVec2(170.0f, 85.0f));
-        m_bLights->setPosition(ImVec2(1420.0f, 780.0f));
+        m_bLights->setFixedSize(ImVec2(75.0f, 32.0f));
+        m_bLights->setPosition(ImVec2(370.0f, 235.0f));
     }
     if (m_bEngine)
     {
-        m_bEngine->setFixedSize(ImVec2(170.0f, 85.0f));
-        m_bEngine->setPosition(ImVec2(1610.0f, 780.0f));
+        m_bEngine->setFixedSize(ImVec2(75.0f, 32.0f));
+        m_bEngine->setPosition(ImVec2(450.0f, 235.0f));
     }
     if (m_bLock)
     {
-        m_bLock->setFixedSize(ImVec2(170.0f, 85.0f));
-        m_bLock->setPosition(ImVec2(1800.0f, 780.0f));
+        m_bLock->setFixedSize(ImVec2(75.0f, 32.0f));
+        m_bLock->setPosition(ImVec2(530.0f, 235.0f));
     }
     if (m_speedo)
     {
-        m_speedo->setPosition(ImVec2(1650.0f, 890.0f));
+        m_speedo->setPosition(ImVec2(465.0f, 275.0f));
     }
 }
 
@@ -607,10 +607,10 @@ void ButtonPanel::updateVehiclePassengerButton()
     }
     if (showEngineButton)
     {
-        if (m_bLights) { m_bLights->setFixedSize(ImVec2(170.0f, 85.0f)); m_bLights->setPosition(ImVec2(1420.0f, 780.0f)); }
-        if (m_bEngine) { m_bEngine->setFixedSize(ImVec2(170.0f, 85.0f)); m_bEngine->setPosition(ImVec2(1610.0f, 780.0f)); }
-        if (m_bLock)   { m_bLock->setFixedSize(ImVec2(170.0f, 85.0f));   m_bLock->setPosition(ImVec2(1800.0f, 780.0f)); }
-        if (m_speedo)  { m_speedo->setPosition(ImVec2(1650.0f, 890.0f)); }
+        if (m_bLights) { m_bLights->setFixedSize(ImVec2(75.0f, 32.0f)); m_bLights->setPosition(ImVec2(370.0f, 235.0f)); }
+        if (m_bEngine) { m_bEngine->setFixedSize(ImVec2(75.0f, 32.0f)); m_bEngine->setPosition(ImVec2(450.0f, 235.0f)); }
+        if (m_bLock)   { m_bLock->setFixedSize(ImVec2(75.0f, 32.0f));   m_bLock->setPosition(ImVec2(530.0f, 235.0f)); }
+        if (m_speedo)  { m_speedo->setPosition(ImVec2(465.0f, 275.0f)); }
     }
     if (m_speedo)
     {
