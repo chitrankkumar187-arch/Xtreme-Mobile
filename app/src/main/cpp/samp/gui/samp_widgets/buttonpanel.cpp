@@ -630,10 +630,10 @@ void ButtonPanel::draw(ImGuiRenderer* renderer)
 void ButtonPanel::updateVehiclePassengerButton()
 {
     // Money HUD: no counting animation, show final value instantly.
-    // CPlayerInfo Score (money) at +0xF4, DisplayScore at +0xF8.
+    // CPlayerInfo Score (money) at +0xF0, DisplayScore at +0xF4.
     if (CWorld::Players)
-        *(int*)((uintptr_t)CWorld::Players + 0xF8) =
-            *(int*)((uintptr_t)CWorld::Players + 0xF4);
+        *(int*)((uintptr_t)CWorld::Players + 0xF4) =
+            *(int*)((uintptr_t)CWorld::Players + 0xF0);
 
     // Lower vehicle camera height (lowest mobile setting)
     CMobileSettings::ms_MobileSettings[MS_CamHeight].value =
