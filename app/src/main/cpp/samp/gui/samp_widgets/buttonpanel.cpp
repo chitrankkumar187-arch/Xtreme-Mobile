@@ -5,6 +5,7 @@
 #include "net/localplayer.h"
 #include "playertablist.h"
 #include "util/CUtil.h"
+#include "game/Mobile/MobileSettings/MobileSettings.h"
 
 extern UI* pUI;
 extern CNetGame* pNetGame;
@@ -490,18 +491,18 @@ void ButtonPanel::performLayout()
     // Bottom-right cluster: LIGHTS | ENGINE | LOCK above the speedometer
     if (m_bLights)
     {
-        m_bLights->setFixedSize(ImVec2(80.0f, 80.0f));
-        m_bLights->setPosition(ImVec2(900.0f, 490.0f));
+        m_bLights->setFixedSize(ImVec2(70.0f, 70.0f));
+        m_bLights->setPosition(ImVec2(740.0f, 585.0f));
     }
     if (m_bEngine)
     {
-        m_bEngine->setFixedSize(ImVec2(80.0f, 80.0f));
-        m_bEngine->setPosition(ImVec2(1010.0f, 490.0f));
+        m_bEngine->setFixedSize(ImVec2(70.0f, 70.0f));
+        m_bEngine->setPosition(ImVec2(1195.0f, 585.0f));
     }
     if (m_bLock)
     {
-        m_bLock->setFixedSize(ImVec2(80.0f, 80.0f));
-        m_bLock->setPosition(ImVec2(1120.0f, 490.0f));
+        m_bLock->setFixedSize(ImVec2(70.0f, 70.0f));
+        m_bLock->setPosition(ImVec2(1285.0f, 585.0f));
     }
     if (m_speedo)
     {
@@ -518,9 +519,8 @@ void ButtonPanel::draw(ImGuiRenderer* renderer)
 {
     Widget::draw(renderer);
 
-    if (!m_speedo || !m_speedo->visible() || !pNetGame) return;
+    if (!m_bEngine || !m_bEngine->visible() || !pNetGame) return;
 
-    // Vehicle health from the local vehicle entity (0-1000)
     float health = 1000.0f;
     CPlayerPool* playerPool = pNetGame->GetPlayerPool();
     CLocalPlayer* localPlayer = playerPool ? playerPool->GetLocalPlayer() : nullptr;
@@ -530,39 +530,82 @@ void ButtonPanel::draw(ImGuiRenderer* renderer)
     if (health < 0.0f) health = 0.0f;
     if (health > 1000.0f) health = 1000.0f;
 
-    ImVec2 base = absolutePosition() + ImVec2(900.0f, 640.0f);
-    float barW = 300.0f, barH = 14.0f;
+    ImVec2 origin = absolutePosition();
+    ImColor gold(0xFF, 0xD5, 0x4A);
+    ImColor white(0xFF, 0xFF, 0xFF);
+    ImColor dim(0x55, 0x55, 0x55, 0xCC);
 
-    // Fuel bar (gold, red when low)
+    auto drawGauge = [&](ImVec2 c, float r, float frac, ImColor color, int icon)
+    {
+        if (frac < 0.0f) frac = 0.0f;
+        if (frac > 1.0f) frac = 1.0f;
+        // background ring
+        ImVec2 prev;
+        for (int i = 0; i <= 40; i++)
+        {
+            float a = -2.356f + (float)i / 40.0f * 4.712f;
+            ImVec2 pt(c.x + cosf(a) * r, c.y + sinf(a) * r);
+            if (i > 0) renderer->drawLine(prev, pt, dim, 6.0f);
+            prev = pt;
+        }
+        // filled arc
+        int steps = (int)(40.0f * frac);
+        for (int i = 0; i <= steps; i++)
+        {
+            float a = -2.356f + (float)i / 40.0f * 4.712f;
+            ImVec2 pt(c.x + cosf(a) * r, c.y + sinf(a) * r);
+            if (i > 0) renderer->drawLine(prev, pt, color, 6.0f);
+            prev = pt;
+        }
+        if (icon == 1)
+        {
+            // fuel pump
+            renderer->drawRect(ImVec2(c.x - 10, c.y - 14), ImVec2(c.x + 6, c.y + 14),
+                               white, false, 2.0f, 3.0f);
+            renderer->drawRect(ImVec2(c.x - 6, c.y - 10), ImVec2(c.x + 2, c.y - 2),
+                               white, true, 1.0f);
+            renderer->drawLine(ImVec2(c.x + 6, c.y - 8), ImVec2(c.x + 13, c.y - 14),
+                               white, 3.0f);
+            renderer->drawLine(ImVec2(c.x + 13, c.y - 14), ImVec2(c.x + 13, c.y + 6),
+                               white, 3.0f);
+        }
+        else
+        {
+            // health cross
+            renderer->drawRect(ImVec2(c.x - 4, c.y - 14), ImVec2(c.x + 4, c.y + 14),
+                               white, true, 2.0f);
+            renderer->drawRect(ImVec2(c.x - 14, c.y - 4), ImVec2(c.x + 14, c.y + 4),
+                               white, true, 2.0f);
+        }
+    };
+
     float fuelFrac = m_fuel / 100.0f;
-    if (fuelFrac < 0.0f) fuelFrac = 0.0f;
-    if (fuelFrac > 1.0f) fuelFrac = 1.0f;
-    renderer->drawRect(base, base + ImVec2(barW, barH),
-                       ImColor(0x22, 0x22, 0x22, 0xCC), true, 5.0f);
-    renderer->drawRect(base, base + ImVec2(barW * fuelFrac, barH),
-                       fuelFrac < 0.15f ? ImColor(0xE0, 0x30, 0x30)
-                                        : ImColor(0xFF, 0xD5, 0x4A),
-                       true, 5.0f);
-    renderer->drawText(base + ImVec2(barW + 6.0f, -4.0f),
-                       ImColor(0xFF, 0xFF, 0xFF), "FUEL", true,
-                       UISettings::fontSize() / 3);
-
-    // Health bar (green -> red)
-    ImVec2 base2 = base + ImVec2(0.0f, barH + 6.0f);
+    drawGauge(origin + ImVec2(885.0f, 620.0f), 42.0f, fuelFrac,
+              fuelFrac < 0.15f ? ImColor(0xE0, 0x30, 0x30) : gold, 1);
     float hpFrac = health / 1000.0f;
-    renderer->drawRect(base2, base2 + ImVec2(barW, barH),
-                       ImColor(0x22, 0x22, 0x22, 0xCC), true, 5.0f);
-    renderer->drawRect(base2, base2 + ImVec2(barW * hpFrac, barH),
-                       hpFrac < 0.3f ? ImColor(0xE0, 0x30, 0x30)
-                                     : ImColor(0x3D, 0xD6, 0x6B),
-                       true, 5.0f);
-    renderer->drawText(base2 + ImVec2(barW + 6.0f, -4.0f),
-                       ImColor(0xFF, 0xFF, 0xFF), "HP", true,
-                       UISettings::fontSize() / 3);
+    drawGauge(origin + ImVec2(1135.0f, 620.0f), 42.0f, hpFrac,
+              hpFrac < 0.3f ? ImColor(0xE0, 0x30, 0x30)
+                            : ImColor(0x3D, 0xD6, 0x6B), 2);
+
+    // Speed number only, big; small KM/H below
+    char buf[16];
+    snprintf(buf, sizeof(buf), "%d", m_speed);
+    float numSize = UISettings::fontSize() * 1.6f;
+    ImVec2 numPos = origin + ImVec2(1010.0f, 585.0f);
+    // rough centering by digit count
+    int digits = (int)strlen(buf);
+    numPos.x -= digits * numSize * 0.28f;
+    renderer->drawText(numPos, white, buf, true, numSize);
+    renderer->drawText(origin + ImVec2(985.0f, 585.0f + numSize + 2.0f),
+                       gold, "KM/H", true, UISettings::fontSize() / 3);
 }
 
 void ButtonPanel::updateVehiclePassengerButton()
 {
+    // Lower vehicle camera height (lowest mobile setting)
+    CMobileSettings::ms_MobileSettings[MS_CamHeight].value =
+        CMobileSettings::ms_MobileSettings[MS_CamHeight].min;
+    if (m_speedo) m_speedo->setVisible(false);
     bool showPassengerButton = false;
 
     if (pNetGame)
@@ -677,9 +720,9 @@ void ButtonPanel::updateVehiclePassengerButton()
     }
     if (showEngineButton)
     {
-        if (m_bLights) { m_bLights->setFixedSize(ImVec2(80.0f, 80.0f)); m_bLights->setPosition(ImVec2(900.0f, 490.0f)); }
-        if (m_bEngine) { m_bEngine->setFixedSize(ImVec2(80.0f, 80.0f)); m_bEngine->setPosition(ImVec2(1010.0f, 490.0f)); }
-        if (m_bLock)   { m_bLock->setFixedSize(ImVec2(80.0f, 80.0f));   m_bLock->setPosition(ImVec2(1120.0f, 490.0f)); }
+        if (m_bLights) { m_bLights->setFixedSize(ImVec2(70.0f, 70.0f)); m_bLights->setPosition(ImVec2(740.0f, 585.0f)); }
+        if (m_bEngine) { m_bEngine->setFixedSize(ImVec2(70.0f, 70.0f)); m_bEngine->setPosition(ImVec2(1195.0f, 585.0f)); }
+        if (m_bLock)   { m_bLock->setFixedSize(ImVec2(70.0f, 70.0f));   m_bLock->setPosition(ImVec2(1285.0f, 585.0f)); }
         if (m_speedo)  { m_speedo->setPosition(ImVec2(985.0f, 585.0f)); }
     }
     if (m_speedo)
@@ -698,9 +741,7 @@ void ButtonPanel::updateVehiclePassengerButton()
             {
                 float speed =
                     vehicle->m_pVehicle->GetMoveSpeed().Magnitude() * 180.0f;
-                char buf[32];
-                snprintf(buf, sizeof(buf), "%d km/h", (int)speed);
-                m_speedo->setText(buf);
+                m_speed = (int)speed;
                 m_speedo->performLayout();
             }
         }

@@ -10,6 +10,7 @@ public:
 
     // Fuel % synced from the server via hidden [BVFUEL] messages
     float m_fuel = 100.0f;
+    int m_speed = 0;
 
     // Updates the existing G passenger button.
     void updateVehiclePassengerButton();
