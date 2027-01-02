@@ -1,7 +1,7 @@
 {
   "cache_version": 1,
-  "zip_url": "",
-  "sha256": "",
-  "zip_size": 0,
-  "notes": "BharatVerse RP cache v1. Set zip_url to the GitHub Release asset URL and sha256/zip_size after uploading bharatverse-cache-v1.zip, then bump cache_version for every cache update."
+  "zip_url": "https://github.com/chitrankkumar187-arch/Xtreme-Mobile/releases/download/cache-v1/bharatverse-cache-v1.zip",
+  "sha256": "1f5ac0f9d574ec3f46440e8ed608b1c99f65432d9f47a87e1b322aae2eec94af",
+  "zip_size": 1128570042,
+  "notes": "BharatVerse RP cache v1. For every cache update: upload new zip to a GitHub Release, update zip_url/sha256/zip_size here and bump cache_version. Players auto-download on next launch."
 }
