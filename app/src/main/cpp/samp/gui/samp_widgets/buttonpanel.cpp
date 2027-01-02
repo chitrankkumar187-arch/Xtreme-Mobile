@@ -122,7 +122,7 @@ ButtonPanel::ButtonPanel()
     m_bEngine =
         new CButton(
             "ENGINE",
-            UISettings::fontSize() / 2
+            UISettings::fontSize() / 3
         );
 
     m_bEngine->setAVisible(true);
@@ -135,7 +135,7 @@ ButtonPanel::ButtonPanel()
     });
 
     // Vehicle lock button (shown while driving)
-    m_bLock = new CButton("LOCK", UISettings::fontSize() / 2);
+    m_bLock = new CButton("LOCK", UISettings::fontSize() / 3);
     m_bLock->setAVisible(true);
     m_bLock->setVisible(false);
     m_bLock->setCallback([this]()
@@ -145,7 +145,7 @@ ButtonPanel::ButtonPanel()
     });
 
     // Vehicle lights button (shown while driving)
-    m_bLights = new CButton("LIGHTS", UISettings::fontSize() / 2);
+    m_bLights = new CButton("LIGHTS", UISettings::fontSize() / 3);
     m_bLights->setAVisible(true);
     m_bLights->setVisible(false);
     m_bLights->setCallback([this]()
@@ -476,22 +476,22 @@ void ButtonPanel::performLayout()
     // Bottom-right cluster: LIGHTS | ENGINE | LOCK above the speedometer
     if (m_bLights)
     {
-        m_bLights->setFixedSize(ImVec2(75.0f, 32.0f));
-        m_bLights->setPosition(ImVec2(370.0f, 235.0f));
+        m_bLights->setFixedSize(ImVec2(90.0f, 36.0f));
+        m_bLights->setPosition(ImVec2(500.0f, 375.0f));
     }
     if (m_bEngine)
     {
-        m_bEngine->setFixedSize(ImVec2(75.0f, 32.0f));
-        m_bEngine->setPosition(ImVec2(450.0f, 235.0f));
+        m_bEngine->setFixedSize(ImVec2(90.0f, 36.0f));
+        m_bEngine->setPosition(ImVec2(600.0f, 375.0f));
     }
     if (m_bLock)
     {
-        m_bLock->setFixedSize(ImVec2(75.0f, 32.0f));
-        m_bLock->setPosition(ImVec2(530.0f, 235.0f));
+        m_bLock->setFixedSize(ImVec2(90.0f, 36.0f));
+        m_bLock->setPosition(ImVec2(700.0f, 375.0f));
     }
     if (m_speedo)
     {
-        m_speedo->setPosition(ImVec2(465.0f, 275.0f));
+        m_speedo->setPosition(ImVec2(590.0f, 418.0f));
     }
 }
 
@@ -607,10 +607,10 @@ void ButtonPanel::updateVehiclePassengerButton()
     }
     if (showEngineButton)
     {
-        if (m_bLights) { m_bLights->setFixedSize(ImVec2(75.0f, 32.0f)); m_bLights->setPosition(ImVec2(370.0f, 235.0f)); }
-        if (m_bEngine) { m_bEngine->setFixedSize(ImVec2(75.0f, 32.0f)); m_bEngine->setPosition(ImVec2(450.0f, 235.0f)); }
-        if (m_bLock)   { m_bLock->setFixedSize(ImVec2(75.0f, 32.0f));   m_bLock->setPosition(ImVec2(530.0f, 235.0f)); }
-        if (m_speedo)  { m_speedo->setPosition(ImVec2(465.0f, 275.0f)); }
+        if (m_bLights) { m_bLights->setFixedSize(ImVec2(90.0f, 36.0f)); m_bLights->setPosition(ImVec2(500.0f, 375.0f)); }
+        if (m_bEngine) { m_bEngine->setFixedSize(ImVec2(90.0f, 36.0f)); m_bEngine->setPosition(ImVec2(600.0f, 375.0f)); }
+        if (m_bLock)   { m_bLock->setFixedSize(ImVec2(90.0f, 36.0f));   m_bLock->setPosition(ImVec2(700.0f, 375.0f)); }
+        if (m_speedo)  { m_speedo->setPosition(ImVec2(590.0f, 418.0f)); }
     }
     if (m_speedo)
     {
