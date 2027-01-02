@@ -223,6 +223,18 @@ void CButton::draw(ImGuiRenderer* renderer)
             }
         }
 
+        else if (m_iconType == 5 || m_iconType == 6)
+        {
+            // Indicator arrows: 5 = left, 6 = right
+            float dir = (m_iconType == 5) ? -1.0f : 1.0f;
+            renderer->drawLine(ImVec2(c.x - dir * r * 1.1f, c.y),
+                               ImVec2(c.x + dir * r * 1.1f, c.y), gold, thick);
+            renderer->drawLine(ImVec2(c.x + dir * r * 1.1f, c.y),
+                               ImVec2(c.x + dir * r * 0.35f, c.y - r * 0.75f), gold, thick);
+            renderer->drawLine(ImVec2(c.x + dir * r * 1.1f, c.y),
+                               ImVec2(c.x + dir * r * 0.35f, c.y + r * 0.75f), gold, thick);
+        }
+
         // Hold progress bar
         if (m_holdCallback && m_holdStart != 0) // hold only, no drag needed
         {

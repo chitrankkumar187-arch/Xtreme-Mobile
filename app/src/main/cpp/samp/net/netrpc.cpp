@@ -337,6 +337,13 @@ void ClientMessage(RPCParameters *rpcParams)
 			if (pUI && pUI->buttonpanel())
 				pUI->buttonpanel()->m_fuel = (float)atof(szMsg + 8);
 		}
+		else if (strncmp(szMsg, "[BVIND]", 7) == 0)
+		{
+			int vid = 0, state = 0;
+			if (sscanf(szMsg + 7, "%d,%d", &vid, &state) == 2 &&
+			    pUI && pUI->buttonpanel() && vid >= 0 && vid < 2000)
+				pUI->buttonpanel()->m_indicators[vid] = state;
+		}
 		else if (pUI) pUI->chat()->addClientMessage(Encoding::cp2utf(szMsg), UI::fixcolor(dwColor));
 	}
 }

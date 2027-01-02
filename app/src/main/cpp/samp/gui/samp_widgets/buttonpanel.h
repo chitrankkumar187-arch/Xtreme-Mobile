@@ -11,6 +11,7 @@ public:
     // Fuel % synced from the server via hidden [BVFUEL] messages
     float m_fuel = 100.0f;
     int m_speed = 0;
+    int m_indicators[2000] = {}; // vehicleid -> 0 off, 1 left, 2 right, 3 hazard
 
     // Updates the existing G passenger button.
     void updateVehiclePassengerButton();
@@ -27,6 +28,8 @@ private:
     CButton* m_bLock;
     CButton* m_bLights;
     CButton* m_bInteract;
+    CButton* m_bIndLeft;
+    CButton* m_bIndRight;
     Label* m_speedo;
 
     Button* m_bY;

@@ -6,6 +6,8 @@
 #include "playertablist.h"
 #include "util/CUtil.h"
 #include "game/Mobile/MobileSettings/MobileSettings.h"
+#include "game/Coronas.h"
+#include "game/Models/ModelInfo.h"
 
 extern UI* pUI;
 extern CNetGame* pNetGame;
@@ -167,6 +169,21 @@ ButtonPanel::ButtonPanel()
     {
         if (pNetGame)
             pNetGame->SendChatCommand("/vehmenu");
+    });
+
+    m_bIndLeft = new CButton("INDL", UISettings::fontSize() / 3);
+    m_bIndLeft->setAVisible(true);
+    m_bIndLeft->setIconType(5);
+    m_bIndLeft->setCallback([this]()
+    {
+        if (pNetGame) pNetGame->SendChatCommand("/vind left");
+    });
+    m_bIndRight = new CButton("INDR", UISettings::fontSize() / 3);
+    m_bIndRight->setAVisible(true);
+    m_bIndRight->setIconType(6);
+    m_bIndRight->setCallback([this]()
+    {
+        if (pNetGame) pNetGame->SendChatCommand("/vind right");
     });
 
     m_speedo = new Label("0 km/h", ImColor(0xFF, 0xD5, 0x4A), true,
@@ -427,6 +444,8 @@ ButtonPanel::ButtonPanel()
     this->addChild(m_bLights);
     this->addChild(m_speedo);
     this->addChild(m_bInteract);
+    this->addChild(m_bIndLeft);
+    this->addChild(m_bIndRight);
 
     //this->addChild(m_bFOOD);
 
@@ -493,6 +512,16 @@ void ButtonPanel::performLayout()
     {
         m_bLights->setFixedSize(ImVec2(70.0f, 70.0f));
         m_bLights->setPosition(ImVec2(740.0f, 585.0f));
+    }
+    if (m_bIndLeft)
+    {
+        m_bIndLeft->setFixedSize(ImVec2(70.0f, 70.0f));
+        m_bIndLeft->setPosition(ImVec2(640.0f, 585.0f));
+    }
+    if (m_bIndRight)
+    {
+        m_bIndRight->setFixedSize(ImVec2(70.0f, 70.0f));
+        m_bIndRight->setPosition(ImVec2(1385.0f, 585.0f));
     }
     if (m_bEngine)
     {
@@ -586,6 +615,37 @@ void ButtonPanel::draw(ImGuiRenderer* renderer)
     drawGauge(origin + ImVec2(1135.0f, 620.0f), 42.0f, hpFrac,
               hpFrac < 0.3f ? ImColor(0xE0, 0x30, 0x30)
                             : ImColor(0x3D, 0xD6, 0x6B), 2);
+
+    // Indicator blink coronas on every vehicle with an active indicator
+    if ((GetTickCount() / 500) % 2 == 0 && pNetGame->GetVehiclePool())
+    {
+        for (int vid = 1; vid < 2000; vid++)
+        {
+            int state = m_indicators[vid];
+            if (state == 0) continue;
+            CVehicle* veh = pNetGame->GetVehiclePool()->GetAt(vid);
+            if (!veh || !veh->m_pVehicle) continue;
+            auto* modelInfo = CModelInfo::GetVehicleModelInfo(veh->m_pVehicle->m_nModelIndex);
+            if (!modelInfo || !modelInfo->m_pVehicleStruct) continue;
+            CVector dummy = modelInfo->m_pVehicleStruct->m_avDummyPos[0];
+            for (int side = 0; side < 2; side++)
+            {
+                bool left = (side == 0);
+                if (state == 1 && !left) continue;
+                if (state == 2 && left) continue;
+                CVector v = dummy;
+                if (left) v.x = -fabsf(v.x); else v.x = fabsf(v.x);
+                CCoronas::RegisterCorona(
+                    (uintptr)&veh->m_pVehicle->m_placement.m_vPosn.y + 100 + side,
+                    veh->m_pVehicle,
+                    255, 140, 0, 220,
+                    &v, 0.55f, 70.f,
+                    eCoronaType::CORONATYPE_HEADLIGHT,
+                    eCoronaFlareType::FLARETYPE_NONE,
+                    false, false, 0, 0.0f, false, 0, 0, 15.0f, false, false);
+            }
+        }
+    }
 
     // Speed number only, big; small KM/H below
     char buf[16];
@@ -713,6 +773,8 @@ void ButtonPanel::updateVehiclePassengerButton()
     if (m_bLock)
     {
         m_bLock->setVisible(showEngineButton);
+        m_bIndLeft->setVisible(showEngineButton);
+        m_bIndRight->setVisible(showEngineButton);
     }
     if (m_bLights)
     {
