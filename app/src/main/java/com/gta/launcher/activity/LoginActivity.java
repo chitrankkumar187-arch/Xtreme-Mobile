@@ -15,7 +15,6 @@ import androidx.credentials.GetCredentialRequest;
 import androidx.credentials.GetCredentialResponse;
 
 import com.gta.game.R;
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.firebase.auth.AuthCredential;
@@ -68,189 +67,30 @@ public class LoginActivity extends AppCompatActivity {
     /**
      * Main Google sign-in entry point.
      *
-     * First try the normal Credential Manager bottom-sheet
-     * flow with previously authorized Google accounts.
+     * This is an explicit button tap, so use the
+     * "Sign in with Google" button flow directly.
+     * It shows every Google account on the device
+     * (plus "Add account"), instead of only the
+     * account that already authorized this app.
+     *
+     * Do NOT start with GetGoogleIdOption +
+     * setFilterByAuthorizedAccounts(true) here:
+     * that bottom-sheet flow only lists accounts
+     * that already signed in to this app, so once
+     * one account is authorized the other device
+     * accounts never appear.
      */
     private void startGoogleSignIn() {
-        requestAuthorizedAccounts();
+        requestExplicitGoogleSignIn();
     }
 
     /**
-     * Step 1:
-     * Ask Credential Manager for accounts that have already
-     * authorized this application.
-     */
-    private void requestAuthorizedAccounts() {
-
-        String serverClientId =
-                getString(R.string.default_web_client_id);
-
-        GetGoogleIdOption googleIdOption =
-                new GetGoogleIdOption.Builder()
-                        .setServerClientId(serverClientId)
-                        .setFilterByAuthorizedAccounts(true)
-                        .setAutoSelectEnabled(false)
-                        .build();
-
-        GetCredentialRequest request =
-                new GetCredentialRequest.Builder()
-                        .addCredentialOption(googleIdOption)
-                        .build();
-
-        Log.d(TAG, "Requesting authorized Google accounts");
-
-        credentialManager.getCredentialAsync(
-                this,
-                request,
-                null,
-                executor,
-                new androidx.credentials.CredentialManagerCallback<
-                        GetCredentialResponse,
-                        androidx.credentials.exceptions.GetCredentialException>() {
-
-                    @Override
-                    public void onResult(
-                            GetCredentialResponse result) {
-
-                        Log.d(TAG,
-                                "Authorized account credential received");
-
-                        handleCredential(
-                                result.getCredential()
-                        );
-                    }
-
-                    @Override
-                    public void onError(
-                            androidx.credentials.exceptions.GetCredentialException e) {
-
-                        Log.e(
-                                TAG,
-                                "Authorized account request failed: "
-                                        + e.getClass().getName()
-                                        + " / "
-                                        + e.getMessage(),
-                                e
-                        );
-
-                        /*
-                         * No authorized account:
-                         * try all accounts on the device.
-                         */
-                        if (e instanceof androidx.credentials.exceptions.NoCredentialException) {
-
-                            Log.d(
-                                    TAG,
-                                    "No authorized account. Trying all Google accounts."
-                            );
-
-                            runOnUiThread(
-                                    () -> requestAllGoogleAccounts()
-                            );
-
-                            return;
-                        }
-
-                        showCredentialError(e);
-                    }
-                }
-        );
-    }
-
-    /**
-     * Step 2:
-     * Ask for Google accounts without the authorization filter.
+     * Explicit Sign in with Google button flow.
      *
-     * This is the normal new-user/signup fallback.
-     */
-    private void requestAllGoogleAccounts() {
-
-        String serverClientId =
-                getString(R.string.default_web_client_id);
-
-        GetGoogleIdOption googleIdOption =
-                new GetGoogleIdOption.Builder()
-                        .setServerClientId(serverClientId)
-                        .setFilterByAuthorizedAccounts(false)
-                        .setAutoSelectEnabled(false)
-                        .build();
-
-        GetCredentialRequest request =
-                new GetCredentialRequest.Builder()
-                        .addCredentialOption(googleIdOption)
-                        .build();
-
-        Log.d(TAG, "Requesting all available Google accounts");
-
-        credentialManager.getCredentialAsync(
-                this,
-                request,
-                null,
-                executor,
-                new androidx.credentials.CredentialManagerCallback<
-                        GetCredentialResponse,
-                        androidx.credentials.exceptions.GetCredentialException>() {
-
-                    @Override
-                    public void onResult(
-                            GetCredentialResponse result) {
-
-                        Log.d(
-                                TAG,
-                                "Google account credential received"
-                        );
-
-                        handleCredential(
-                                result.getCredential()
-                        );
-                    }
-
-                    @Override
-                    public void onError(
-                            androidx.credentials.exceptions.GetCredentialException e) {
-
-                        Log.e(
-                                TAG,
-                                "All-account request failed: "
-                                        + e.getClass().getName()
-                                        + " / "
-                                        + e.getMessage(),
-                                e
-                        );
-
-                        /*
-                         * If Credential Manager still has no
-                         * credential, use the explicit
-                         * Sign in with Google button flow.
-                         */
-                        if (e instanceof androidx.credentials.exceptions.NoCredentialException) {
-
-                            Log.d(
-                                    TAG,
-                                    "No Credential Manager credential. "
-                                            + "Falling back to explicit Google Sign-In."
-                            );
-
-                            runOnUiThread(
-                                    () -> requestExplicitGoogleSignIn()
-                            );
-
-                            return;
-                        }
-
-                        showCredentialError(e);
-                    }
-                }
-        );
-    }
-
-    /**
-     * Step 3:
-     * Explicit Sign in with Google flow.
-     *
-     * This is the fallback designed for cases where the
-     * normal Credential Manager credential flow cannot
-     * provide a credential.
+     * Shows the full Google account picker with all
+     * accounts signed in on this device, so the user
+     * can pick any of them (or add a new one), even
+     * if a different account was used before.
      */
     private void requestExplicitGoogleSignIn() {
 
@@ -308,6 +148,17 @@ public class LoginActivity extends AppCompatActivity {
                                         + e.getMessage(),
                                 e
                         );
+
+                        if (e instanceof androidx.credentials.exceptions
+                                .GetCredentialCancellationException) {
+
+                            Log.d(
+                                    TAG,
+                                    "User cancelled Google account picker"
+                            );
+
+                            return;
+                        }
 
                         showCredentialError(e);
                     }
