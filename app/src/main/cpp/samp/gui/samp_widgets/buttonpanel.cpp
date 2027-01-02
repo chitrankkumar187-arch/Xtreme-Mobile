@@ -477,21 +477,21 @@ void ButtonPanel::performLayout()
     if (m_bLights)
     {
         m_bLights->setFixedSize(ImVec2(170.0f, 85.0f));
-        m_bLights->setPosition(ImVec2(1640.0f, 800.0f));
+        m_bLights->setPosition(ImVec2(1420.0f, 780.0f));
     }
     if (m_bEngine)
     {
         m_bEngine->setFixedSize(ImVec2(170.0f, 85.0f));
-        m_bEngine->setPosition(ImVec2(1830.0f, 800.0f));
+        m_bEngine->setPosition(ImVec2(1610.0f, 780.0f));
     }
     if (m_bLock)
     {
         m_bLock->setFixedSize(ImVec2(170.0f, 85.0f));
-        m_bLock->setPosition(ImVec2(2020.0f, 800.0f));
+        m_bLock->setPosition(ImVec2(1800.0f, 780.0f));
     }
     if (m_speedo)
     {
-        m_speedo->setPosition(ImVec2(1900.0f, 910.0f));
+        m_speedo->setPosition(ImVec2(1650.0f, 890.0f));
     }
 }
 
