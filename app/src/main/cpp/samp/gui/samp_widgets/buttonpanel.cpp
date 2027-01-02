@@ -8,6 +8,7 @@
 #include "game/Mobile/MobileSettings/MobileSettings.h"
 #include "game/Coronas.h"
 #include "game/Models/ModelInfo.h"
+#include "game/World.h"
 
 extern UI* pUI;
 extern CNetGame* pNetGame;
@@ -628,6 +629,12 @@ void ButtonPanel::draw(ImGuiRenderer* renderer)
 
 void ButtonPanel::updateVehiclePassengerButton()
 {
+    // Money HUD: no counting animation, show final value instantly.
+    // CPlayerInfo Score (money) at +0xF4, DisplayScore at +0xF8.
+    if (CWorld::Players)
+        *(int*)((uintptr_t)CWorld::Players + 0xF8) =
+            *(int*)((uintptr_t)CWorld::Players + 0xF4);
+
     // Lower vehicle camera height (lowest mobile setting)
     CMobileSettings::ms_MobileSettings[MS_CamHeight].value =
         CMobileSettings::ms_MobileSettings[MS_CamHeight].min;
