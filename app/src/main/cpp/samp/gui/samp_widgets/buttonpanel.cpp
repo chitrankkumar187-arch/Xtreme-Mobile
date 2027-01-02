@@ -407,28 +407,19 @@ ButtonPanel::ButtonPanel()
     // Children
     //==================================================
 
-    this->addChild(m_bClose);
 
     //this->addChild(m_bBind);
 
-    this->addChild(m_bTab);
 
-    this->addChild(m_bAlt);
 
-    this->addChild(m_bEsc);
 
-    this->addChild(m_bSV);
 
-    this->addChild(m_bH);
 
-    this->addChild(m_bF);
 
     //if (Server == 10)
     //    this->addChild(m_bP);
 
-    this->addChild(m_bY);
 
-    this->addChild(m_bN);
 
     //if (Server == 24)
     //    this->addChild(m_bD);
@@ -452,9 +443,7 @@ ButtonPanel::ButtonPanel()
     //if (Server == 21)
     //    this->addChild(m_bGPS);
 
-    this->addChild(m_b2);
 
-    this->addChild(m_bOpen);
 }
 
 
@@ -466,30 +455,7 @@ void ButtonPanel::performLayout()
 {
     Layout::performLayout();
 
-    if (m_bAlt)
-    {
-        m_bAlt->setVisible(true);
-    }
 
-    if (m_bOpen && m_bTab)
-    {
-        m_bOpen->setPosition(
-            ImVec2(15.0f, 15.0f)
-        );
-
-        ImVec2 openPos =
-            m_bOpen->position();
-
-        ImVec2 openSize =
-            m_bOpen->size();
-
-        m_bTab->setPosition(
-            ImVec2(
-                openPos.x + openSize.x + 10.0f,
-                openPos.y
-            )
-        );
-    }
 
     /*
      * Existing passenger button size and position.
