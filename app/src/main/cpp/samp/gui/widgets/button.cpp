@@ -224,7 +224,7 @@ void CButton::draw(ImGuiRenderer* renderer)
         }
 
         // Hold progress bar
-        if (m_holdCallback && m_holdStart != 0 && focused())
+        if (m_holdCallback && m_holdStart != 0) // hold only, no drag needed
         {
             float frac = (float)(GetTickCount() - m_holdStart) / 1000.0f;
             if (frac > 1.0f) frac = 1.0f;

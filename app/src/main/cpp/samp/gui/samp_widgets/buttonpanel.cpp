@@ -590,7 +590,7 @@ void ButtonPanel::draw(ImGuiRenderer* renderer)
     // Speed number only, big; small KM/H below
     char buf[16];
     snprintf(buf, sizeof(buf), "%d", m_speed);
-    float numSize = UISettings::fontSize() * 1.6f;
+    float numSize = UISettings::fontSize() * 1.15f;
     ImVec2 numPos = origin + ImVec2(1010.0f, 585.0f);
     // rough centering by digit count
     int digits = (int)strlen(buf);
@@ -681,7 +681,7 @@ void ButtonPanel::updateVehiclePassengerButton()
         if (showPassengerButton)
         {
             m_bInteract->setFixedSize(ImVec2(90.0f, 90.0f));
-            m_bInteract->setPosition(ImVec2(1150.0f, 300.0f));
+            m_bInteract->setPosition(ImVec2(1925.0f, 335.0f)); // below passenger door button
         }
     }
 
