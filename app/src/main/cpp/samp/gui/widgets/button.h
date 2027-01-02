@@ -109,6 +109,15 @@ public:
             m_label->setVisible(!enabled);
     }
 
+    // Draw a built-in vector icon instead of the text label:
+    // 1 = power (engine), 2 = padlock, 3 = headlights
+    void setIconType(int type)
+    {
+        m_iconType = type;
+        if (m_label)
+            m_label->setVisible(type == 0);
+    }
+
     virtual void performLayout() override;
     virtual void draw(ImGuiRenderer* renderer) override;
     virtual void touchPopEvent() override;
@@ -124,6 +133,7 @@ private:
 
     RwTexture* m_texture = nullptr;
     bool m_textureMode = false;
+    int m_iconType = 0;
 };
 
 // >> Button
