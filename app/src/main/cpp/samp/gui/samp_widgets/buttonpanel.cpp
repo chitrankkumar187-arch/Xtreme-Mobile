@@ -479,22 +479,22 @@ void ButtonPanel::performLayout()
     // Bottom-right cluster: LIGHTS | ENGINE | LOCK above the speedometer
     if (m_bLights)
     {
-        m_bLights->setFixedSize(ImVec2(54.0f, 54.0f));
-        m_bLights->setPosition(ImVec2(500.0f, 370.0f));
+        m_bLights->setFixedSize(ImVec2(80.0f, 80.0f));
+        m_bLights->setPosition(ImVec2(900.0f, 490.0f));
     }
     if (m_bEngine)
     {
-        m_bEngine->setFixedSize(ImVec2(54.0f, 54.0f));
-        m_bEngine->setPosition(ImVec2(575.0f, 370.0f));
+        m_bEngine->setFixedSize(ImVec2(80.0f, 80.0f));
+        m_bEngine->setPosition(ImVec2(1010.0f, 490.0f));
     }
     if (m_bLock)
     {
-        m_bLock->setFixedSize(ImVec2(54.0f, 54.0f));
-        m_bLock->setPosition(ImVec2(650.0f, 370.0f));
+        m_bLock->setFixedSize(ImVec2(80.0f, 80.0f));
+        m_bLock->setPosition(ImVec2(1120.0f, 490.0f));
     }
     if (m_speedo)
     {
-        m_speedo->setPosition(ImVec2(565.0f, 432.0f));
+        m_speedo->setPosition(ImVec2(985.0f, 585.0f));
     }
 }
 
@@ -519,8 +519,8 @@ void ButtonPanel::draw(ImGuiRenderer* renderer)
     if (health < 0.0f) health = 0.0f;
     if (health > 1000.0f) health = 1000.0f;
 
-    ImVec2 base = absolutePosition() + ImVec2(500.0f, 432.0f);
-    float barW = 200.0f, barH = 10.0f;
+    ImVec2 base = absolutePosition() + ImVec2(900.0f, 640.0f);
+    float barW = 300.0f, barH = 14.0f;
 
     // Fuel bar (gold, red when low)
     float fuelFrac = m_fuel / 100.0f;
@@ -657,10 +657,10 @@ void ButtonPanel::updateVehiclePassengerButton()
     }
     if (showEngineButton)
     {
-        if (m_bLights) { m_bLights->setFixedSize(ImVec2(54.0f, 54.0f)); m_bLights->setPosition(ImVec2(500.0f, 370.0f)); }
-        if (m_bEngine) { m_bEngine->setFixedSize(ImVec2(54.0f, 54.0f)); m_bEngine->setPosition(ImVec2(575.0f, 370.0f)); }
-        if (m_bLock)   { m_bLock->setFixedSize(ImVec2(54.0f, 54.0f));   m_bLock->setPosition(ImVec2(650.0f, 370.0f)); }
-        if (m_speedo)  { m_speedo->setPosition(ImVec2(565.0f, 432.0f)); }
+        if (m_bLights) { m_bLights->setFixedSize(ImVec2(80.0f, 80.0f)); m_bLights->setPosition(ImVec2(900.0f, 490.0f)); }
+        if (m_bEngine) { m_bEngine->setFixedSize(ImVec2(80.0f, 80.0f)); m_bEngine->setPosition(ImVec2(1010.0f, 490.0f)); }
+        if (m_bLock)   { m_bLock->setFixedSize(ImVec2(80.0f, 80.0f));   m_bLock->setPosition(ImVec2(1120.0f, 490.0f)); }
+        if (m_speedo)  { m_speedo->setPosition(ImVec2(985.0f, 585.0f)); }
     }
     if (m_speedo)
     {
